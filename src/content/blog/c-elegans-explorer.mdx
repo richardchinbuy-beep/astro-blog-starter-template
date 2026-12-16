@@ -1,0 +1,48 @@
+---
+title: "An Elegant Mind: the Interactive C. elegans Explorer"
+description: "A narrated, interactive guide to the 1 mm roundworm that reshaped biology — tap simulator, connectome, life cycle and a 10-question exam."
+pubDate: "Dec 16 2026 12:00"
+category: simulations
+tags: ["biology", "connectome", "habituations", "education", "web-audio"]
+---
+
+import EmbedFrame from '../../components/EmbedFrame.astro';
+
+*Caenorhabditis elegans* is a free-living soil roundworm about one millimetre long,
+and probably the most precisely understood animal on Earth: exactly 959 somatic
+cells, a fully mapped 302-neuron connectome, and a cell lineage traced from
+zygote to adult. This explorer turns that literature into something you can poke.
+
+<EmbedFrame src="/simulations/c-elegans/" title="Interactive C. elegans explorer" label="SIM://C_ELEGANS_EXPLORER" />
+
+## What's inside
+
+- **Tap simulator** — run the classic habituation protocol: tap the plate, watch
+  the response probability decay, train with 50-tap protocols at different
+  inter-stimulus intervals, then skip time and test how much memory remains.
+  Spaced training builds >24 h memory; massed training doesn't. The exponentials
+  are real (Rm = 2^(−t/τ)).
+- **Anatomy explorer** — a 12-part dossier of the animal, from the amphid
+  sensilla to the ventral nerve cord, each with key facts and the genes that
+  made it famous.
+- **Connectome** — what White, Southgate, Thomson and Brenner reconstructed
+  from serial-section electron micrographs in 1986, and why a "simple" wiring
+  diagram still resists full comprehension.
+- **Life cycle & timeline** — egg to reproductive adult in three days; six
+  decades of worm project history from Brenner's proposal to the digital-twin era.
+- **Quiz** — ten exam-level questions, all anchored in the sections above.
+
+## About the narration
+
+The guide is narrated. Every section has a 🔊 Listen button, anatomy dossiers
+speak when opened, and the sim announces its verdicts. The voice clips are
+pre-rendered (46 of them) and ship with the page as static MP3s — no server,
+no network calls at runtime. If your browser has a system voice installed,
+the per-card 🔊 buttons use it as a fallback; otherwise they fail silently
+and everything else keeps working.
+
+## Sources
+
+Every claim is anchored to the primary literature — Sulston's lineage, White
+et al.'s connectome, Rankin's habituation curves, Bargmann's chemotaxis work —
+with a full reference list at the bottom of the explorer.

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corpus — Human Body Systems Simulator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 85 C20 62 12 42 24 28 C34 16 46 20 50 30 C54 20 66 16 76 28 C88 42 80 62 50 85 Z' fill='%23ff5964'/><circle cx='38' cy='40' r='6' fill='%23ffd9dc'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sim"></canvas>
+
+<header id="topbar">
+  <div class="tb-row">
+    <div class="tb-group brand">
+      <span class="logo">🫀</span><strong>Corpus</strong>
+    </div>
+    <div class="tb-group" id="sc-group" title="Scenario presets"></div>
+    <div class="tb-group">
+      <button id="btn-pause" class="btn icon" title="Pause / resume (Space)">⏸</button>
+      <button id="btn-reset" class="btn icon" title="Reset to the current scenario (R)">⟲</button>
+      <input id="speed" type="range" min="0" max="100" value="50" step="1" title="Simulation speed (×0.1 – ×10)">
+      <span id="speed-label" class="tb-label">×1.0</span>
+      <span id="time-label" class="tb-label date">T+ 00:00</span>
+      <span id="hr-chip" class="tb-label hr">♥ —</span>
+    </div>
+    <div class="tb-group">
+      <button id="btn-zoom-out" class="btn icon" title="Zoom out (−)">−</button>
+      <button id="btn-zoom-in" class="btn icon" title="Zoom in (+)">＋</button>
+      <button id="btn-fit" class="btn" title="Fit the whole body (F)">Fit</button>
+    </div>
+    <div class="tb-group">
+      <button id="tg-labels" class="btn tog active" title="Show structure labels (L)">Labels</button>
+      <button id="tg-particles" class="btn tog active" title="Show flowing cells (P)">Cells</button>
+    </div>
+    <div class="tb-group">
+      <button id="btn-atlas" class="btn" title="Anatomy atlas (G)">📖 Atlas</button>
+      <button id="btn-sound" class="btn icon" title="Sound settings">🔇</button>
+      <button id="btn-shot" class="btn icon" title="Save a screenshot">📷</button>
+      <button id="btn-help" class="btn icon" title="Help (H)">?</button>
+    </div>
+  </div>
+  <div class="tb-row" id="sysbar" title="Toggle body systems — locked ones are coming soon"></div>
+</header>
+
+<div id="hud-hint">Hover a structure for a quick card · Click it for details · Drag to pan · Scroll to zoom · Double-click to center</div>
+
+<section id="vitals">
+  <div class="v-head" id="v-head">
+    <h2>Vitals</h2>
+    <div id="v-warnings"></div>
+    <button id="v-toggle" class="btn icon" title="Collapse / expand">▾</button>
+  </div>
+  <div id="v-body">
+    <div id="v-sliders"></div>
+    <div id="v-stats"></div>
+  </div>
+</section>
+
+<aside id="atlas">
+  <div class="g-head">
+    <h2>Anatomy Atlas</h2>
+    <button id="a-close" class="btn icon" title="Close (Esc)">✕</button>
+  </div>
+  <input id="a-search" type="search" placeholder="Search organs, vessels, nodes…">
+  <div id="a-list"></div>
+</aside>
+
+<div id="tooltip" class="hidden"></div>
+<div id="modal-overlay" class="hidden"></div>
+
+<aside id="sound-panel" class="hidden">
+  <div class="sp-head">
+    <h2>Sound</h2>
+    <button id="sp-close" class="btn icon" title="Close">✕</button>
+  </div>
+  <div class="prow"><label>Mute all</label>
+    <input type="checkbox" id="snd-mute"><span class="pval" id="snd-mute-label">off</span></div>
+  <div class="prow"><label>Master volume</label>
+    <input type="range" id="snd-master" min="0" max="100" step="1" value="50"><span class="pval" id="snd-master-v">50%</span></div>
+  <div class="sp-sect">Channels</div>
+  <div class="prow"><label>Heartbeat</label>
+    <input type="checkbox" id="snd-heart-on"><span class="pval" id="snd-heart-on-label">off</span></div>
+  <div class="prow"><label>Heart volume</label>
+    <input type="range" id="snd-heart" min="0" max="100" step="1" value="70"><span class="pval" id="snd-heart-v">70%</span></div>
+  <div class="prow"><label>Ambient pad</label>
+    <input type="checkbox" id="snd-amb-on"><span class="pval" id="snd-amb-on-label">off</span></div>
+  <div class="prow"><label>Ambient volume</label>
+    <input type="range" id="snd-amb" min="0" max="100" step="1" value="50"><span class="pval" id="snd-amb-v">50%</span></div>
+  <div class="prow"><label>Interface blips</label>
+    <input type="checkbox" id="snd-ui-on"><span class="pval" id="snd-ui-on-label">on</span></div>
+  <div class="prow"><label>UI volume</label>
+    <input type="range" id="snd-ui" min="0" max="100" step="1" value="60"><span class="pval" id="snd-ui-v">60%</span></div>
+  <p class="muted small sp-note">All audio is synthesized in the browser — no files, no downloads. The heartbeat
+    follows the simulated heart rate.</p>
+</aside>
+
+<div id="help-overlay" class="hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="logo">🫀</span>
+      <div class="modal-title"><h2>How to use Corpus</h2>
+        <div class="modal-sub">An interactive human body systems simulator</div></div>
+      <div class="modal-nav"><button class="btn icon" id="help-close" title="Close (Esc)">✕</button></div>
+    </div>
+    <div class="modal-body">
+      <h3 class="sect">Mouse</h3>
+      <table class="help-table">
+        <tr><td>Hover a vessel, organ or node</td><td>Quick info card beside the cursor</td></tr>
+        <tr><td>Click a structure</td><td>Detail window with live readings</td></tr>
+        <tr><td>Double-click</td><td>Center the structure</td></tr>
+        <tr><td>Drag / Scroll</td><td>Pan / zoom (toward the cursor)</td></tr>
+      </table>
+      <h3 class="sect">Keyboard</h3>
+      <table class="help-table">
+        <tr><td>Space</td><td>Pause / resume physiology</td></tr>
+        <tr><td>+ / −</td><td>Faster / slower simulation (×0.1 – ×10)</td></tr>
+        <tr><td>C / I</td><td>Toggle cardiovascular / lymphatic systems</td></tr>
+        <tr><td>L / P</td><td>Toggle labels / flowing cells</td></tr>
+        <tr><td>G / H / F / R</td><td>Atlas / help / fit body / reset</td></tr>
+        <tr><td>Esc</td><td>Close window → close atlas → deselect</td></tr>
+      </table>
+      <h3 class="sect">Reading the sim</h3>
+      <p class="muted">Nine of the eleven major systems are simulated, and they talk to each other through one
+        shared body state: the <b>nervous</b> system's autonomic tones steer the <b>cardiovascular</b> heart; the
+        <b>endocrine</b> glands broadcast adrenaline and cortisol (which dulls the <b>lymphatic</b> immune
+        response); the <b>respiratory</b> system owns O₂/CO₂ while active; working <b>muscle</b> makes heat and
+        burns glucose; the <b>digestive</b> system refills that glucose after a meal and hands fat to the
+        lymph lacteals; the <b>urinary</b> kidneys filter by blood pressure and shut down during hemorrhage;
+        and the <b>integumentary</b> skin sweats and flushes when everything else runs hot. Turn systems off and
+        watch who inherits their job — or what goes wrong when nobody does.</p>
+      <h3 class="sect">Scenarios</h3>
+      <p class="muted">Presets (rest, exercise, fight-or-flight, infection, hemorrhage, meal, heat) set the
+        sliders plus hidden chemistry (adrenaline, fever, a meal, a hot room). Vitals relax toward their new
+        targets over a few seconds. During an infection, drag <b>Infection load</b> back to 0 to watch the
+        immune response clear it. Run <b>Meal</b> with the digestive, lymphatic and endocrine chips on to follow
+        fat from gut to bloodstream.</p>
+      <h3 class="sect">Adding the remaining systems</h3>
+      <p class="muted">Every system is a self-registering definition — the locked chips (<b>skeletal</b>,
+        <b>reproductive</b>) are stubs waiting for implementations. See <b>js/data.js</b> and the full contract
+        in <b>README.md</b>: define anatomy, parameters, an <code>update()</code> step and <code>stats()</code>
+        rows, and the chips, atlas, vitals panel and modals pick it up automatically.</p>
+      <p class="muted small">Educational toy — simplified first-order physiology, not clinical values.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js?v=4"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/sound.js?v=4"></script>
+<script src="js/systems/integumentary.js?v=4"></script>
+<script src="js/systems/muscular.js?v=4"></script>
+<script src="js/systems/nervous.js?v=4"></script>
+<script src="js/systems/endocrine.js?v=4"></script>
+<script src="js/systems/cardiovascular.js?v=4"></script>
+<script src="js/systems/lymphatic.js?v=4"></script>
+<script src="js/systems/respiratory.js?v=4"></script>
+<script src="js/systems/digestive.js?v=4"></script>
+<script src="js/systems/urinary.js?v=4"></script>
+<script src="js/systems/stubs.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/render.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
+</body>
+</html>

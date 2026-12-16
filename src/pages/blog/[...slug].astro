@@ -15,12 +15,25 @@ type Props = CollectionEntry<'blog'>;
 const post = Astro.props;
 const { Content } = await render(post);
 
+// sibling posts in the same category — the way back up a level
+const siblings = (await getCollection('blog'))
+	.filter((p) => p.id !== post.id && p.data.category === post.data.category)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3)
+	.map((p) => ({
+		title: p.data.title,
+		description: p.data.description,
+		pubDate: p.data.pubDate,
+		category: p.data.category,
+		url: `/blog/${p.id}/`,
+	}));
+
 // rough reading-time estimate for the HUD meta bar
 const words = post.body?.trim().split(/\s+/).length ?? 0;
 const minutes = Math.max(1, Math.round(words / 220));
 const readingTime = `~${minutes} min`;
 ---
 
-<BlogPost {...post.data} readingTime={readingTime}>
+<BlogPost {...post.data} readingTime={readingTime} siblings={siblings}>
 	<Content />
 </BlogPost>

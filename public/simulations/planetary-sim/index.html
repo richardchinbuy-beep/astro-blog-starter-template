@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery — Planetary Systems Simulator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='42' cy='50' r='24' fill='%23ffce6b'/><ellipse cx='42' cy='50' rx='46' ry='13' fill='none' stroke='%237cc4ff' stroke-width='4'/><circle cx='85' cy='50' r='7' fill='%237cc4ff'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sim"></canvas>
+
+<header id="topbar">
+  <div class="tb-group brand">
+    <span class="logo">🪐</span><strong>Orrery</strong>
+    <select id="system-select" title="Choose a star system"></select>
+  </div>
+  <div class="tb-group">
+    <button id="btn-today" class="btn" title="Jump to the current date">Today</button>
+    <button id="btn-reverse" class="btn icon" title="Reverse time">⇄</button>
+    <button id="btn-pause" class="btn icon" title="Pause / resume (Space)">⏸</button>
+    <input id="speed" type="range" min="0" max="100" value="46" step="0.5" title="Simulation speed">
+    <span id="speed-label" class="tb-label">—</span>
+    <span id="date-label" class="tb-label date">—</span>
+  </div>
+  <div class="tb-group">
+    <label class="tb-label" for="tilt">Tilt</label>
+    <input id="tilt" type="range" min="5" max="90" value="62" title="Camera elevation">
+    <button id="btn-zoom-out" class="btn icon" title="Zoom out (−)">−</button>
+    <button id="btn-zoom-in" class="btn icon" title="Zoom in (+)">＋</button>
+    <button id="btn-fit" class="btn" title="Fit everything (F)">Fit</button>
+  </div>
+  <div class="tb-group">
+    <button id="tg-orbits" class="btn tog active" title="Show orbit paths (O)">Orbits</button>
+    <button id="tg-labels" class="btn tog active" title="Show labels (L)">Labels</button>
+    <button id="tg-belts" class="btn tog active" title="Show asteroid belts (B)">Belts</button>
+    <button id="tg-grid" class="btn tog active" title="Show distance grid">Grid</button>
+    <button id="tg-real" class="btn tog" title="True-scale distances">Real scale</button>
+  </div>
+  <div class="tb-group">
+    <button id="btn-glossary" class="btn" title="Object glossary (G)">📖 Glossary</button>
+    <button id="btn-shot" class="btn icon" title="Save a screenshot">📷</button>
+    <button id="btn-help" class="btn icon" title="Help (H)">?</button>
+  </div>
+</header>
+
+<div id="follow-chip" class="hidden" title="Click to stop following"></div>
+<div id="hud-hint">Hover for a quick card · Click for details · Double-click to follow · Drag to pan · Scroll to zoom</div>
+
+<aside id="glossary">
+  <div class="g-head">
+    <h2>Glossary</h2>
+    <button id="g-close" class="btn icon" title="Close (Esc)">✕</button>
+  </div>
+  <div class="seg">
+    <button data-scope="system" class="active">This system</button>
+    <button data-scope="all">All systems</button>
+  </div>
+  <input id="g-search" type="search" placeholder="Search name, tag, notes…">
+  <div id="g-types" class="chips"></div>
+  <div class="g-sort">
+    <select id="g-sort">
+      <option value="distance">Sort: Distance</option>
+      <option value="name">Sort: Name</option>
+      <option value="type">Sort: Type</option>
+      <option value="radius">Sort: Radius</option>
+      <option value="mass">Sort: Mass</option>
+      <option value="period">Sort: Period</option>
+    </select>
+    <button id="g-dir" class="btn icon" title="Ascending / descending">↓</button>
+    <span id="g-count" class="tb-label"></span>
+  </div>
+  <div id="g-list"></div>
+</aside>
+
+<div id="tooltip" class="hidden"></div>
+<div id="modal-overlay" class="hidden"></div>
+
+<div id="help-overlay" class="hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="logo">🪐</span>
+      <div class="modal-title"><h2>How to use the Orrery</h2>
+        <div class="modal-sub">A data-driven planetary systems simulator</div></div>
+      <div class="modal-nav"><button class="btn icon" id="help-close" title="Close (Esc)">✕</button></div>
+    </div>
+    <div class="modal-body">
+      <h3 class="sect">Mouse</h3>
+      <table class="help-table">
+        <tr><td>Hover an object</td><td>Quick info card pops up beside the cursor</td></tr>
+        <tr><td>Click an object</td><td>Tabbed detail window (overview, physical, orbit, moons, facts)</td></tr>
+        <tr><td>Double-click</td><td>Center and follow the object</td></tr>
+        <tr><td>Drag</td><td>Pan the view</td></tr>
+        <tr><td>Scroll</td><td>Zoom (toward the cursor)</td></tr>
+      </table>
+      <h3 class="sect">Keyboard</h3>
+      <table class="help-table">
+        <tr><td>Space</td><td>Pause / resume time</td></tr>
+        <tr><td>+ / −</td><td>Faster / slower simulation</td></tr>
+        <tr><td>O / L / B</td><td>Toggle orbits / labels / belts</td></tr>
+        <tr><td>G</td><td>Toggle the glossary panel</td></tr>
+        <tr><td>F</td><td>Fit the whole system in view</td></tr>
+        <tr><td>Esc</td><td>Close window → close glossary → stop following → deselect</td></tr>
+      </table>
+      <h3 class="sect">Reading the sky</h3>
+      <p class="muted">By default distances are <b>compressed</b> (a power law) so Mercury and Neptune are visible
+        together — switch on <b>Real scale</b> for true distances. Body sizes are exaggerated slightly so small worlds
+        stay clickable. Orbits are propagated from real Keplerian elements, so perihelion/aphelion motion, retrograde
+        comets and moon phases are physically meaningful.</p>
+      <h3 class="sect">Adding new star systems</h3>
+      <p class="muted">Systems are pure data — see <b>js/data.js</b> and the schema documented in <b>README.md</b>.
+        Register a new definition and it appears in the system selector, glossary and detail windows automatically.</p>
+      <p class="muted small">Educational toy — element sets are approximate. Sources: NASA/JPL, Gillon et al. 2017, Agol et al. 2021.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+---
+title: "Corpus — the Human Body Systems Simulator"
+description: "Blood and lymph flowing over an anatomical map, with a live physiology model: heart rate, blood pressure, oxygenation and immune response."
+pubDate: "Dec 16 2026 11:00"
+category: simulations
+tags: ["physiology", "cardiovascular", "lymphatic", "education"]
+---
+
+import EmbedFrame from '../../components/EmbedFrame.astro';
+
+Corpus is a data-driven simulator of the human body built on an anatomical map:
+front-view silhouette, organs and vessels placed in normalized body space, and
+particles that actually ride every artery, vein and lymph vessel. Two of the
+eleven major organ systems ship today — **cardiovascular** and **lymphatic
+(immune)** — with the other nine scaffolded as locked stubs that will drop in
+without touching the engine.
+
+<EmbedFrame src="/simulations/body-sim/" title="Human body systems simulator" label="SIM://CORPUS_BODY" />
+
+## How to drive it
+
+- **Hover** any organ or vessel for a quick card; **click** for the detail window.
+- **Drag** to pan, **scroll** to zoom, **double-click** to center.
+- Scenario presets and parameter sliders change the physiology model live —
+  watch heart rate, blood pressure, oxygen saturation and immune response
+  respond as you push them around.
+- Flowing cells are meaningful, not decoration: bright red particles are
+  oxygenated blood leaving through arteries, blue-red is the venous return,
+  and pale green lymph slows deliberately at node clusters.
+
+## What the model is
+
+The physiology layer is a deliberately simplified lumped-parameter model —
+enough structure to show real couplings (cardiac output vs. vascular
+resistance vs. pressure; antigen load vs. immune mobilisation via the lymph
+system) without pretending to be a clinical simulator. The point is legibility:
+you should be able to see *why* the numbers move, not just that they move.
+
+Everything runs client-side in plain JavaScript — canvas for the map, a fixed
+timestep engine underneath, and Web Audio for the ambient heartbeat. No
+dependencies, no server.

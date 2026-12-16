@@ -1,0 +1,62 @@
+---
+// HUD-framed iframe for embedding the standalone simulation apps.
+interface Props {
+	src: string;
+	title: string;
+	height?: number; // iframe height in px (desktop)
+	label?: string; // hud-label shown in the frame bar
+}
+
+const { src, title, height = 760, label = 'SIM://LIVE' } = Astro.props;
+---
+
+<div class="embed-frame">
+	<div class="embed-bar">
+		<span class="hud-label">{label}</span>
+		<a class="hud-label open" href={src} target="_blank" rel="noopener">
+			open_standalone &raquo;
+		</a>
+	</div>
+	<iframe src={src} title={title} loading="lazy" style={`height:${height}px`}></iframe>
+</div>
+
+<style>
+	.embed-frame {
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		overflow: hidden;
+		margin: 2em 0;
+		background: var(--panel);
+	}
+	.embed-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1em;
+		padding: 0.55em 1em;
+		background: var(--bg-raised);
+		border-bottom: 1px solid var(--border);
+	}
+	.embed-bar .hud-label {
+		color: var(--cat-simulations);
+	}
+	.open {
+		color: var(--text-dim);
+		text-decoration: none;
+	}
+	.open:hover {
+		color: var(--accent);
+		text-shadow: var(--glow);
+	}
+	iframe {
+		display: block;
+		width: 100%;
+		border: 0;
+		background: #09090b;
+	}
+	@media (max-width: 720px) {
+		iframe {
+			height: 560px !important;
+		}
+	}
+</style>

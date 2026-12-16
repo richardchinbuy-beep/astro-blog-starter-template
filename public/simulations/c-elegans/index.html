@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Elegant Mind · The Interactive C. elegans Explorer</title>
+<meta name="description" content="An interactive, university-level guide to Caenorhabditis elegans: the 1 mm worm that reshaped modern biology. Run Rankin's habituation experiment, explore the life cycle, walk the discovery timeline, and test yourself.">
+<!-- content.js holds ALL structured facts (anatomy parts, quiz, timeline, …).
+     voice.js adds spoken narration (local vox TTS daemon, browser fallback).
+     anatomy-explorer.js is the 3D engine. Maintainers: see DEVELOPERS.md. -->
+<script src="content.js"></script>
+<script src="voice.js"></script>
+<script src="anatomy-explorer.js" defer></script>
+<style>
+:root{
+  --bg:#0b1210;
+  --bg2:#0f1a15;
+  --card:rgba(255,255,255,.045);
+  --card2:rgba(255,255,255,.08);
+  --ink:#e8f2ec;
+  --ink2:#a9c0b3;
+  --ink3:#7e978b;
+  --line:rgba(148,199,170,.18);
+  --gfp:#4ff09a;
+  --gfp2:#9dffcb;
+  --cyan:#5fd4ff;
+  --amber:#ffc65c;
+  --violet:#b8a1ff;
+  --pink:#ff9ecb;
+  --red:#ff7d7d;
+  --serif:'Georgia','Iowan Old Style','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(79,240,154,.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(95,212,255,.06), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16.5px;
+  line-height:1.65;
+}
+::selection{background:rgba(79,240,154,.35)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+a{color:var(--gfp2)}
+p{margin:0 0 1em}
+em{color:var(--gfp2)}
+section{padding:76px 0 30px;scroll-margin-top:86px}
+section + section{border-top:1px solid var(--line)}
+.kicker{
+  font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gfp);margin-bottom:10px
+}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.2}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:14px}
+h3{font-size:20px;margin:26px 0 10px}
+h4{font-size:17px;margin:0 0 6px}
+.lead{color:var(--ink2);font-size:19px;max-width:72ch}
+.muted{color:var(--ink3)}
+.small{font-size:13.5px}
+
+/* ---------- progress + nav ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gfp),var(--cyan));z-index:60}
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(11,18,16,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+nav .wrap{display:flex;align-items:center;gap:14px;height:54px}
+nav .brand{font-family:var(--serif);font-style:italic;color:var(--gfp2);white-space:nowrap;text-decoration:none;font-size:16px}
+nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav .links::-webkit-scrollbar{display:none}
+nav .links a{
+  color:var(--ink2);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap
+}
+nav .links a:hover{color:var(--gfp2);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:130px 0 70px;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(38px,6.5vw,62px);letter-spacing:-.01em}
+.hero h1 .it{font-style:italic;color:var(--gfp2)}
+.hero .sub{font-size:19px;color:var(--ink2);max-width:66ch;margin:18px auto 26px}
+.hero .worm-art{width:min(620px,92%);margin:8px auto 6px;display:block}
+.swim{animation:swim 4.6s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes swim{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  25%{transform:translateY(-7px) rotate(-1.5deg)}
+  75%{transform:translateY(7px) rotate(1.5deg)}
+}
+.glow-dot{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 30px}
+.chip{
+  border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:7px 15px;font-size:13.5px;color:var(--ink2)
+}
+.chip b{color:var(--gfp2);font-family:var(--mono);font-weight:600}
+.btn{
+  display:inline-block;border:1px solid rgba(79,240,154,.5);background:linear-gradient(180deg,rgba(79,240,154,.22),rgba(79,240,154,.1));
+  color:var(--gfp2);text-decoration:none;font-weight:600;font-size:15px;
+  padding:11px 22px;border-radius:10px;cursor:pointer;transition:transform .15s,background .15s
+}
+.btn:hover{transform:translateY(-1px);background:rgba(79,240,154,.28)}
+.btn.ghost{border-color:var(--line);background:var(--card);color:var(--ink)}
+.btn.small{font-size:13px;padding:8px 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- layout helpers ---------- */
+.grid{display:grid;gap:16px;margin:20px 0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px
+}
+.card h4{color:var(--gfp2)}
+.card .icon{font-size:24px;margin-bottom:8px;display:block}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center
+}
+.stat b{display:block;font-family:var(--mono);font-size:28px;color:var(--gfp);font-weight:600}
+.stat span{font-size:13px;color:var(--ink2)}
+.callout{
+  border-left:3px solid var(--gfp);background:rgba(79,240,154,.07);
+  border-radius:0 12px 12px 0;padding:16px 20px;margin:22px 0
+}
+.callout.amber{border-color:var(--amber);background:rgba(255,198,92,.07)}
+.callout.cyan{border-color:var(--cyan);background:rgba(95,212,255,.07)}
+.callout .tag{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gfp);display:block;margin-bottom:6px}
+.callout.amber .tag{color:var(--amber)}
+.callout.cyan .tag{color:var(--cyan)}
+details.deeper{
+  border:1px solid var(--line);border-radius:12px;background:var(--card);
+  margin:14px 0;overflow:hidden
+}
+details.deeper summary{
+  cursor:pointer;padding:13px 18px;font-weight:600;font-size:14.5px;color:var(--gfp2);
+  list-style:none;user-select:none
+}
+details.deeper summary::-webkit-details-marker{display:none}
+details.deeper summary::before{content:"▸ ";color:var(--gfp)}
+details.deeper[open] summary::before{content:"▾ "}
+details.deeper .inner{padding:2px 20px 16px;color:var(--ink2);font-size:15px}
+table.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px}
+.tbl th{
+  text-align:left;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gfp);border-bottom:2px solid var(--line);padding:10px 12px
+}
+.tbl td{border-bottom:1px solid var(--line);padding:11px 12px;vertical-align:top;color:var(--ink2)}
+.tbl tr td:first-child{color:var(--ink);font-weight:600}
+.tbl-scroll{overflow-x:auto}
+blockquote{
+  font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink2);
+  border-left:3px solid var(--violet);padding:6px 0 6px 20px;margin:24px 0
+}
+blockquote .who{display:block;font-family:var(--sans);font-style:normal;font-size:13px;color:var(--ink3);margin-top:8px}
+
+/* ---------- section-specific visual pieces ---------- */
+.fig{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0
+}
+.fig figcaption{font-size:13px;color:var(--ink3);margin-top:10px;text-align:center}
+.fig svg{width:100%;height:auto;display:block}
+.neuron-chip{
+  display:inline-flex;flex-direction:column;gap:2px;border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px;margin:5px;cursor:help;background:var(--card);position:relative
+}
+.neuron-chip b{font-family:var(--mono);color:var(--cyan);font-size:14px}
+.neuron-chip span{font-size:11.5px;color:var(--ink3)}
+.neuron-chip:hover{border-color:var(--cyan);background:var(--card2)}
+
+/* ---------- simulator ---------- */
+.panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:16px;padding:24px;margin:24px 0
+}
+.panel .head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.panel .head h3{margin:0}
+.sim{display:grid;grid-template-columns:minmax(280px,1.2fr) minmax(300px,1fr);gap:24px;margin-top:16px}
+@media (max-width:820px){.sim{grid-template-columns:1fr}}
+.sim .viz{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.sim .controls label{display:block;font-size:12.5px;color:var(--ink3);margin:12px 0 5px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+select,input[type=range]{
+  width:100%;accent-color:var(--gfp);background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px
+}
+select option{background:#14231c}
+input[type=range]{padding:0;height:34px;border:none;background:transparent}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.log{
+  font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink2);
+  background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;
+  padding:10px 14px;height:150px;overflow-y:auto;margin-top:14px
+}
+.log .good{color:var(--gfp)}
+.log .bad{color:var(--red)}
+.log .info{color:var(--cyan)}
+.log .warn{color:var(--amber)}
+.readouts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.readout{
+  flex:1 1 110px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;text-align:center
+}
+.readout b{display:block;font-family:var(--mono);font-size:20px;color:var(--gfp2)}
+.readout span{font-size:11px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+.readout.warn b{color:var(--amber)}
+@keyframes shake{
+  0%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}
+  60%{transform:translate(-3px,-1px)}80%{transform:translate(3px,1px)}100%{transform:translate(0,0)}
+}
+.shake{animation:shake .4s linear}
+#wormSimGroup{transition:transform .3s ease}
+#wormSimGroup.flip{transform:scaleX(-1) translateX(-18px)}
+@keyframes dart{0%{transform:translateX(0)}30%{transform:translateX(-26px)}70%{transform:translateX(-20px)}100%{transform:translateX(-26px)}}
+.dart{animation:dart .5s ease}
+.verdict{
+  border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:14px;display:none;
+  font-size:14.5px;color:var(--ink2)
+}
+.verdict.show{display:block}
+.verdict b.good{color:var(--gfp)} .verdict b.mid{color:var(--amber)} .verdict b.bad{color:var(--red)}
+
+/* ---------- lifecycle ---------- */
+.life-stage{
+  font-family:var(--mono);font-size:15px;color:var(--amber);border:1px dashed rgba(255,198,92,.5);
+  border-radius:10px;padding:10px 16px;display:inline-block;margin-top:6px
+}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.legend span{white-space:nowrap}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.milestones li{margin:6px 0 6px 2px;color:var(--ink2)}
+.toggle{
+  display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);cursor:pointer;user-select:none
+}
+.toggle input{accent-color:var(--gfp);width:16px;height:16px;cursor:pointer}
+
+/* ---------- timeline ---------- */
+.tl{position:relative;margin:26px 0;padding-left:6px}
+.tl::before{content:"";position:absolute;left:86px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--gfp),var(--cyan),var(--violet))}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-btn{
+  display:flex;align-items:center;gap:0;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:0
+}
+.tl-year{
+  width:80px;flex:none;text-align:right;font-family:var(--mono);color:var(--gfp2);font-size:16px;padding-right:22px
+}
+.tl-dot{
+  width:14px;height:14px;flex:none;border-radius:50%;background:var(--bg);border:3px solid var(--gfp);
+  margin-left:-1px;z-index:2;position:relative;transition:background .2s, box-shadow .2s
+}
+.tl-item.nobel .tl-dot{border-color:var(--amber);box-shadow:0 0 12px rgba(255,198,92,.55)}
+.tl-title{
+  padding:10px 16px;margin-left:16px;flex:1;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;font-size:15px;color:var(--ink);transition:background .2s
+}
+.tl-item:hover .tl-title{background:var(--card2)}
+.tl-title .nb{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#14100a;background:var(--amber);
+  padding:2px 8px;border-radius:999px;margin-left:10px;vertical-align:2px
+}
+.tl-body{
+  display:none;margin:8px 0 0 112px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--gfp);border-radius:0 12px 12px 0;padding:14px 20px;color:var(--ink2);font-size:15px
+}
+.tl-item.nobel .tl-body{border-left-color:var(--amber)}
+.tl-body.show{display:block}
+
+/* ---------- quiz ---------- */
+.quiz-box{max-width:760px;margin:24px auto}
+.q-progress{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.14em;margin-bottom:10px}
+.q-track{height:5px;background:var(--card2);border-radius:99px;margin-bottom:22px;overflow:hidden}
+.q-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gfp),var(--cyan));transition:width .3s;border-radius:99px}
+.q-text{font-family:var(--serif);font-size:21px;margin-bottom:18px}
+.opts{display:grid;gap:10px}
+.opt{
+  text-align:left;background:var(--card);border:1px solid var(--line);border-radius:11px;
+  color:var(--ink);padding:13px 18px;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s
+}
+.opt:hover{background:var(--card2)}
+.opt.correct{border-color:var(--gfp);background:rgba(79,240,154,.15)}
+.opt.wrong{border-color:var(--red);background:rgba(255,125,125,.12)}
+.opt:disabled{cursor:default;opacity:.85}
+.q-expl{
+  display:none;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:0 10px 10px 0;
+  background:rgba(95,212,255,.06);padding:13px 18px;margin-top:14px;font-size:14.5px;color:var(--ink2)
+}
+.q-expl.show{display:block}
+.q-score{text-align:center;padding:30px 10px}
+.q-score .big{font-family:var(--serif);font-size:52px;color:var(--gfp)}
+.q-score .rank{font-size:18px;color:var(--amber);font-family:var(--serif);font-style:italic;margin:6px 0 18px}
+
+/* ---------- voice narration ---------- */
+.card{position:relative}
+.card-speak{
+  position:absolute;top:10px;right:10px;background:var(--card);border:1px solid var(--line);
+  color:var(--ink2);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer;opacity:.55;
+  transition:opacity .15s;z-index:3
+}
+.card-speak:hover{opacity:1;color:var(--gfp2);border-color:var(--gfp)}
+.navvoice{margin-left:auto;display:flex;gap:6px;align-items:center;padding-left:10px}
+.navvoice-btn{
+  background:var(--card);border:1px solid var(--line);color:var(--ink2);
+  border-radius:8px;padding:4px 9px;font-size:14px;cursor:pointer;line-height:1.3
+}
+.navvoice-btn:hover{color:var(--gfp2);border-color:var(--gfp)}
+.navvoice-btn.off{opacity:.45}
+.navvoice-btn.speaking{color:var(--gfp2);border-color:var(--gfp);box-shadow:0 0 10px rgba(79,240,154,.35)}
+.listen-btn{
+  display:inline-block;margin:4px 0 0 0;background:var(--card);border:1px solid var(--line);
+  color:var(--ink2);border-radius:999px;padding:5px 14px;font-size:12.5px;cursor:pointer;font-family:var(--sans)
+}
+.listen-btn:hover{color:var(--gfp2);border-color:var(--gfp)}
+
+/* ---------- anatomy explorer ---------- */
+.anatomy-grid{display:grid;grid-template-columns:minmax(320px,1.35fr) minmax(300px,1fr);gap:22px;margin-top:8px}
+@media (max-width:820px){.anatomy-grid{grid-template-columns:1fr}}
+.anatomy-viz{position:relative;padding:10px}
+#anatomyCanvas{
+  width:100%;height:430px;display:block;border-radius:12px;
+  background:radial-gradient(560px 300px at 50% 42%, #10241b, #071009 72%);
+  cursor:grab;touch-action:none
+}
+#anatomyCanvas.dragging{cursor:grabbing}
+@media (max-width:820px){#anatomyCanvas{height:340px}}
+.anatomy-tip{
+  position:absolute;display:none;pointer-events:none;z-index:5;
+  background:rgba(9,20,15,.95);border:1px solid var(--line);border-radius:9px;
+  padding:8px 12px;max-width:250px;box-shadow:0 6px 18px rgba(0,0,0,.45)
+}
+.anatomy-tip b{display:block;font-family:var(--mono);font-size:12.5px;color:var(--gfp2);margin-bottom:2px}
+.anatomy-tip span{display:block;font-size:12px;line-height:1.45;color:var(--ink2)}
+.anatomy-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{
+  background:transparent;border:none;color:var(--ink2);cursor:pointer;
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:7px 14px
+}
+.seg button.active{background:rgba(79,240,154,.18);color:var(--gfp2)}
+.hudbtn{
+  background:var(--card);border:1px solid var(--line);color:var(--ink2);
+  border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer
+}
+.hudbtn:hover{color:var(--gfp2)}
+.hudbtn.active{color:var(--gfp2);border-color:rgba(79,240,154,.5)}
+#partChips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+.part-chip{
+  display:inline-flex;align-items:center;gap:7px;border-radius:999px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);color:var(--ink2);
+  padding:5px 12px;font-size:12.5px;font-family:var(--sans)
+}
+.part-chip .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.part-chip:hover{border-color:var(--gfp);color:var(--ink)}
+.part-chip.active{border-color:var(--gfp);background:rgba(79,240,154,.14);color:var(--gfp2)}
+.part-detail{min-height:220px;font-size:14.5px}
+.part-detail .pd-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.part-detail h4{font-size:19px;margin:6px 0 4px;color:var(--gfp2)}
+.part-detail .pd-tagline{font-family:var(--serif);font-style:italic;color:var(--ink2);margin-bottom:10px;font-size:14.5px}
+.part-detail h5{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:14px 0 6px}
+.part-detail ul{padding-left:18px;color:var(--ink2);font-size:13.5px}
+.part-detail li{margin:4px 0}
+.gene-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gene-chip{
+  font-family:var(--mono);font-style:italic;font-size:12.5px;color:var(--pink);
+  border:1px solid rgba(255,158,203,.35);border-radius:7px;padding:2px 9px
+}
+.pd-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.anatomy-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+.anatomy-modal.open{display:flex}
+.anatomy-modal-backdrop{position:absolute;inset:0;background:rgba(4,10,8,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.anatomy-modal-card{
+  position:relative;width:min(640px,100%);max-height:84vh;overflow-y:auto;
+  background:linear-gradient(180deg,#12211b,#0d1712);
+  border:1px solid rgba(79,240,154,.4);border-radius:16px;padding:26px 28px 22px;
+  box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pmIn .16s ease
+}
+@keyframes pmIn{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.pm-close{position:absolute;top:12px;right:12px;font-size:18px;line-height:1;padding:6px 12px}
+@media (prefers-reduced-motion: reduce){.anatomy-modal-card{animation:none}}
+@media (max-width:640px){.anatomy-modal{padding:12px}.anatomy-modal-card{padding:20px 18px 16px}}
+
+/* ---------- references / footer ---------- */
+.reflist{padding-left:0;list-style:none;counter-reset:ref}
+.reflist li{
+  counter-increment:ref;color:var(--ink2);font-size:14.5px;margin:12px 0;padding-left:52px;position:relative
+}
+.reflist li::before{
+  content:"["counter(ref)]";position:absolute;left:0;font-family:var(--mono);color:var(--gfp);font-size:13px
+}
+.reflist i{color:var(--ink2)}
+footer{
+  border-top:1px solid var(--line);margin-top:70px;padding:36px 0 46px;text-align:center;color:var(--ink3);font-size:13.5px
+}
+footer .worm-mini{opacity:.6;margin-bottom:12px}
+
+@media (max-width:640px){
+  section{padding:58px 0 22px}
+  .hero{padding:108px 0 50px}
+  .tl::before{left:60px}
+  .tl-year{width:56px;font-size:13.5px;padding-right:14px}
+  .tl-body{margin-left:80px}
+}
+@media (prefers-reduced-motion: reduce){
+  .swim,.glow-dot,.shake,.dart{animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">An Elegant Mind</a>
+    <div class="links">
+      <a href="#meet">Meet the worm</a>
+      <a href="#anatomy">3D anatomy</a>
+      <a href="#why">Why worms?</a>
+      <a href="#connectome">Connectome</a>
+      <a href="#learning">Learning &amp; memory</a>
+      <a href="#life">Life &amp; aging</a>
+      <a href="#debate">Debate</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#future">Future</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#refs">References</a>
+    </div>
+    <div class="navvoice">
+      <button class="navvoice-btn" id="voiceToggle" aria-pressed="true" title="Narration">🔊</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker">An interactive guide for biologists</p>
+    <h1>An Elegant Mind:<br><span class="it">C. elegans</span>, the 1&thinsp;mm worm<br>that reshaped biology</h1>
+
+    <svg class="worm-art" viewBox="0 0 640 190" role="img" aria-label="Stylised drawing of a C. elegans worm with glowing neurons in its head">
+      <defs>
+        <linearGradient id="wg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#2f8f63"/>
+          <stop offset=".55" stop-color="#4ff09a"/>
+          <stop offset="1" stop-color="#9dffcb"/>
+        </linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#9dffcb" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#9dffcb" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g class="swim">
+        <ellipse cx="330" cy="110" rx="290" ry="14" fill="rgba(79,240,154,.06)"/>
+        <path d="M45 108 C 110 52, 165 158, 232 106 S 355 52, 420 108 S 545 158, 600 104"
+              fill="none" stroke="url(#wg)" stroke-width="26" stroke-linecap="round"/>
+        <path d="M45 108 C 70 88, 92 78, 112 86" fill="none" stroke="url(#wg)" stroke-width="11" stroke-linecap="round"/>
+        <path d="M574 118 C 590 112, 598 108, 600 104" fill="none" stroke="url(#wg)" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="47" cy="107" r="6.5" fill="#0b1210" stroke="#9dffcb" stroke-width="2.5"/>
+        <circle class="glow-dot" cx="60" cy="92" r="3.4" fill="#9dffcb"/>
+        <circle class="glow-dot" cx="74" cy="104" r="3" fill="#5fd4ff" style="animation-delay:.5s"/>
+        <circle class="glow-dot" cx="66" cy="118" r="3" fill="#b8a1ff" style="animation-delay:1s"/>
+        <circle class="glow-dot" cx="86" cy="94" r="2.6" fill="#9dffcb" style="animation-delay:1.5s"/>
+        <circle cx="52" cy="96" r="16" fill="url(#glow)" opacity=".5"/>
+      </g>
+    </svg>
+
+    <p class="sub">
+      <em>Caenorhabditis elegans</em> is a free-living soil nematode that Sydney Brenner championed in the
+      1960s as a model organism. It has exactly 959 somatic cells, a nervous system of just 302 neurons —
+      every one named — and a wiring diagram that was mapped decades before anyone else dared try.
+      This guide walks you through why it works, what it taught us about learning and memory,
+      and where it is heading next.
+    </p>
+
+    <div class="chips">
+      <span class="chip"><b>1&thinsp;mm</b> long</span>
+      <span class="chip"><b>959</b> somatic cells (hermaphrodite)</span>
+      <span class="chip"><b>302</b> neurons</span>
+      <span class="chip"><b>~3 days</b> egg → adult</span>
+      <span class="chip"><b>40–50%</b> genes with human orthologues</span>
+      <span class="chip"><b>3</b> Nobel Prizes</span>
+    </div>
+
+    <a class="btn" href="#meet">Start exploring</a>
+    &nbsp;
+    <a class="btn ghost" href="#quiz">Skip to the quiz</a>
+  </div>
+</header>
+
+<main>
+<section id="meet">
+  <div class="wrap">
+    <p class="kicker">01 · Orientation</p>
+    <h2>Meet the worm</h2>
+    <p class="lead">
+      <em>Caenorhabditis elegans</em> is a free-living, non-parasitic roundworm about a millimetre long that
+      lives in soil and rotting vegetation. It looks unremarkable under a dissecting scope — but it is
+      almost certainly the most precisely understood animal on Earth: every one of its cells has been
+      counted, named, and traced back to the fertilised egg.
+    </p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 900 250" role="img" aria-label="Labelled anatomy of an adult hermaphrodite C. elegans">
+        <defs>
+          <linearGradient id="wg2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2f8f63"/><stop offset=".5" stop-color="#4ff09a"/><stop offset="1" stop-color="#9dffcb"/>
+          </linearGradient>
+        </defs>
+        <!-- body -->
+        <path d="M46 125 C 130 71, 230 179, 330 125 C 420 77, 500 173, 590 127 C 670 87, 760 167, 848 123"
+              fill="none" stroke="url(#wg2)" stroke-width="32" stroke-linecap="round" opacity=".92"/>
+        <path d="M46 125 C 56 117, 66 111, 78 109" fill="none" stroke="url(#wg2)" stroke-width="13" stroke-linecap="round"/>
+        <path d="M832 128 C 838 126, 843 124, 848 123" fill="none" stroke="url(#wg2)" stroke-width="12" stroke-linecap="round"/>
+        <!-- mouth -->
+        <circle cx="47" cy="124" r="6" fill="#0b1210" stroke="#9dffcb" stroke-width="2.5"/>
+        <!-- nerve ring -->
+        <ellipse cx="115" cy="118" rx="20" ry="13" fill="none" stroke="#5fd4ff" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <!-- neuron dots in head -->
+        <circle class="glow-dot" cx="102" cy="112" r="3" fill="#9dffcb"/>
+        <circle class="glow-dot" cx="118" cy="130" r="3" fill="#5fd4ff" style="animation-delay:.6s"/>
+        <circle class="glow-dot" cx="130" cy="112" r="2.6" fill="#b8a1ff" style="animation-delay:1.2s"/>
+        <circle class="glow-dot" cx="98" cy="128" r="2.4" fill="#9dffcb" style="animation-delay:1.8s"/>
+        <!-- gut line -->
+        <path d="M170 128 C 230 96, 300 150, 360 122" fill="none" stroke="#ffc65c" stroke-width="4" opacity=".55" stroke-linecap="round"/>
+        <!-- gonad / vulva -->
+        <path d="M250 118 C 320 84, 430 84, 470 118 C 430 158, 330 158, 262 132" fill="none" stroke="#ff9ecb" stroke-width="3" opacity=".5"/>
+        <path d="M470 118 C 520 150, 600 146, 640 124" fill="none" stroke="#ff9ecb" stroke-width="3" opacity=".5"/>
+        <circle cx="472" cy="136" r="9" fill="none" stroke="#ff9ecb" stroke-width="2" opacity=".85"/>
+        <ellipse cx="497" cy="112" rx="8" ry="5" fill="none" stroke="#ffc65c" stroke-width="1.6" opacity=".8"/>
+        <ellipse cx="512" cy="120" rx="8" ry="5" fill="none" stroke="#ffc65c" stroke-width="1.6" opacity=".6"/>
+        <!-- leader lines + labels -->
+        <g stroke="rgba(148,199,170,.4)" stroke-dasharray="3 3" fill="none">
+          <path d="M60 70 L 52 112"/>
+          <path d="M118 44 L 116 102"/>
+          <path d="M92 208 L 62 138"/>
+          <path d="M282 210 L 262 146"/>
+          <path d="M472 210 L 472 148"/>
+          <path d="M610 210 L 580 150"/>
+          <path d="M820 62 L 842 110"/>
+        </g>
+        <g font-family="ui-monospace,Menlo,monospace" font-size="12.5" fill="#a9c0b3">
+          <text x="24" y="62">Mouth &amp; pharynx</text>
+          <text x="84" y="38" fill="#5fd4ff">Nerve ring (302 neurons)</text>
+          <text x="30" y="224">Amphid sensory organs</text>
+          <text x="222" y="226">Gut</text>
+          <text x="386" y="226" fill="#ff9ecb">Gonad &amp; vulva</text>
+          <text x="556" y="226">Optically transparent body</text>
+          <text x="782" y="56">Tail</text>
+        </g>
+      </svg>
+      <figcaption>Fig. 1 — Adult hermaphrodite (schematic). Head is at left; the nerve ring in the anterior acts as the integrative hub of the nervous system. The gonad is bi-lobed; eggs are fertilised internally and laid through the vulva.</figcaption>
+    </figure>
+
+    <div class="grid g3">
+      <div class="stat"><b>959</b><span>somatic cells in the adult hermaphrodite (males: 1,031)</span></div>
+      <div class="stat"><b>302</b><span>neurons + 56 glial cells — all individually identifiable</span></div>
+      <div class="stat"><b>~3 days</b><span>egg to reproductive adult at 20&thinsp;°C</span></div>
+      <div class="stat"><b>2–3 weeks</b><span>natural lifespan</span></div>
+      <div class="stat"><b>~300</b><span>self-fertilised offspring per hermaphrodite</span></div>
+      <div class="stat"><b>1998</b><span>first multicellular organism to have its genome sequenced</span></div>
+    </div>
+
+    <div class="callout">
+      <span class="tag">Fun fact</span>
+      Most lab worms are hermaphrodites that produce essentially genetically identical offspring by
+      self-fertilisation — a clone army that makes replicating experiments extraordinarily reliable.
+      Occasional males (~0.1%) keep sexual reproduction — and classical genetic crosses — possible.
+    </div>
+
+    <div class="callout cyan">
+      <span class="tag">Key idea · developmental determinism</span>
+      John Sulston and colleagues traced the complete cell lineage from zygote to adult. Every one of the
+      959 cells has a known ancestry and fate — including exactly which 131 cells die by apoptosis, in
+      which order, in virtually every wild-type individual. If a cell is missing, you know precisely
+      which one it was. No other animal offers this.
+    </div>
+  </div>
+</section>
+<section id="anatomy">
+  <div class="wrap">
+    <p class="kicker">02 · Interactive atlas</p>
+    <h2>Explore the worm in 3D</h2>
+    <p class="lead">
+      Drag to rotate, pinch or Ctrl/⌘-scroll to zoom, and glide your cursor along the body — every
+      structure answers to its real name. <b>Hover</b> to identify, <b>click</b> to open the dossier as a
+      pop-up card: key facts, genes and sources, without leaving the page. Switch to <b>X-ray</b> to see
+      the organs inside the transparent body.
+    </p>
+    <div class="panel" style="margin-top:20px">
+      <div class="anatomy-grid">
+        <div class="viz anatomy-viz">
+          <canvas id="anatomyCanvas" aria-label="Interactive 3D model of an adult hermaphrodite C. elegans. Drag to rotate; hover parts for names; click for details."></canvas>
+          <div class="anatomy-tip" id="anatomyTip"></div>
+          <div class="anatomy-hud">
+            <div class="seg" role="group" aria-label="View mode">
+              <button data-mode="surface" class="active">SURFACE</button>
+              <button data-mode="xray">X-RAY</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="hudbtn" id="zoomOut" aria-label="Zoom out">−</button>
+              <button class="hudbtn" id="zoomIn" aria-label="Zoom in">+</button>
+              <button class="hudbtn" id="resetView">Reset view</button>
+              <button class="hudbtn active" id="spinBtn" aria-pressed="true">↻ Auto-spin</button>
+            </div>
+          </div>
+        </div>
+        <aside>
+          <h4 style="color:var(--gfp2);font-size:15px">Parts of the worm
+            <span class="muted small" style="font-family:var(--sans);font-weight:400">— click to inspect</span></h4>
+          <div id="partChips"></div>
+          <p class="small muted" style="margin-top:2px">Click any part — on the worm or in this list — and the full
+          dossier opens as a pop-up card, so nothing underneath moves around.</p>
+        </aside>
+      </div>
+
+      <div class="anatomy-modal" id="partModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+        <div class="anatomy-modal-backdrop" id="pmBackdrop"></div>
+        <div class="anatomy-modal-card">
+          <button class="hudbtn pm-close" id="pmClose" aria-label="Close dossier">×</button>
+          <div class="part-detail" id="pmBody"></div>
+        </div>
+      </div>
+
+      <p class="small muted" style="margin-top:14px">Schematic model, exaggerated ~40× so you can see inside; anatomy simplified for
+      clarity. Drag to rotate · pinch or Ctrl/⌘-scroll to zoom (plain scrolling moves the page). Opening a dossier reads it aloud
+      automatically. Descriptions are sourced like the rest of the page — see <a href="#refs">references</a>. Part descriptions live
+      in <span style="font-family:var(--mono)">content.js</span> · maintainers: see <b>DEVELOPERS.md</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <p class="kicker">03 · Foundations</p>
+    <h2>Why a worm? Four pillars of a model organism</h2>
+    <p class="lead">
+      Sydney Brenner introduced <em>C. elegans</em> in the 1960s–70s to study developmental biology and
+      neurobiology in something small enough to understand completely. Four biological traits — plus one
+      farsighted bet — made the project work.
+    </p>
+
+    <div class="grid g2">
+      <div class="card">
+        <span class="icon">🧬</span>
+        <h4>Complete developmental determinism</h4>
+        <p>The adult hermaphrodite has an invariant <b>959 somatic cells</b>. Sulston's lineage map follows
+        every division from the one-cell zygote to every terminal cell — a milestone of developmental
+        biology and the reason cell-death genetics took off here.</p>
+        <details class="deeper"><summary>Go deeper — why invariance matters</summary>
+          <div class="inner">When every animal has exactly the same cells in exactly the same places,
+          an experimental difference is <i>never</i> due to individual anatomical variability. You can
+          ablate one named cell in fifty animals and compare fifty precisely matched controls — the kind
+          of rigour vertebrate biology can only dream of.</div>
+        </details>
+      </div>
+      <div class="card">
+        <span class="icon">🔬</span>
+        <h4>Optical transparency</h4>
+        <p>The body is transparent throughout life, so individual cells, organelles and fluorescently
+        tagged proteins can be watched <b>inside a living, behaving animal</b>. Martin Chalfie first
+        demonstrated GFP <i>in vivo</i> in <em>C. elegans</em> — work that earned the 2008 Nobel Prize in
+        Chemistry.</p>
+        <details class="deeper"><summary>Go deeper — GFP changed everything</summary>
+          <div class="inner">Fusing GFP to a worm protein turns a named neuron into a glowing beacon you
+          can track through development, ageing or disease — no dissection, no fixation. Calcium
+          indicators (GCaMP) later made whole-brain activity imaging possible in a freely moving animal,
+          which remains impossible in any vertebrate.</div>
+        </details>
+      </div>
+      <div class="card">
+        <span class="icon">⏱️</span>
+        <h4>Rapid life cycle &amp; easy genetics</h4>
+        <p>Egg to reproductive adult in about <b>3 days at 20&thinsp;°C</b>; lifespan of 2–3 weeks. A
+        self-fertilising hermaphrodite yields genetically identical lines instantly, while rare males
+        allow genetic crosses when you need them.</p>
+        <details class="deeper"><summary>Go deeper — throughput vs. mammals</summary>
+          <div class="inner">Breeding a genetically modified mouse takes months and cannot be scaled. In
+          worms, genome-wide RNAi or CRISPR screens across <b>tens of thousands of animals</b> run in
+          weeks on inexpensive agar plates — which is why worms are the discovery engine feeding
+          mammalian validation studies.</div>
+        </details>
+      </div>
+      <div class="card">
+        <span class="icon">🪜</span>
+        <h4>Conserved genome</h4>
+        <p>First multicellular genome ever sequenced (1998), with ~19,000–20,000 protein-coding genes.
+        Roughly <b>40–50% have functional orthologues in humans</b>, including the core machinery of
+        apoptosis, RNA interference, insulin/IGF-1 ageing signalling and synaptic transmission.</p>
+        <details class="deeper"><summary>Go deeper — where conservation pays off</summary>
+          <div class="inner">Conserved at the level of genes and biochemical pathways: glutamate,
+          dopamine, serotonin, CREB, caspases, FOXO. Less conserved at the level of circuit anatomy —
+          no myelin, no cortex, mostly graded potentials. The lesson: trust worm <i>molecules</i>,
+          be cautious about worm <i>macro-circuits</i>.</div>
+        </details>
+      </div>
+    </div>
+
+    <blockquote>
+      &ldquo;We propose to identify every cell in the worm and trace lineage — and later, to reconstruct
+      the entire neuronal wiring diagram.&rdquo;
+      <span class="who">— the bet Sydney Brenner placed in his 1963 proposal, at a time when this seemed absurd. It worked.</span>
+    </blockquote>
+  </div>
+</section>
+<section id="connectome">
+  <div class="wrap">
+    <p class="kicker">04 · Neuroanatomy</p>
+    <h2>The first complete connectome</h2>
+    <p class="lead">
+      <em>C. elegans</em> has no brain in the vertebrate sense, but a centralized <b>nerve ring</b> in
+      its head acts as an integrative processing hub. In 1986, John White, Eileen Southgate, Nichol
+      Thomson and Sydney Brenner published the reconstruction of its <b>entire wiring diagram</b> — the
+      first connectome of any organism — built from serial-section electron microscopy.
+    </p>
+
+    <div class="grid g3">
+      <div class="stat"><b>302</b><span>neurons in the adult hermaphrodite, every one named</span></div>
+      <div class="stat"><b>~5,000</b><span>chemical synapses</span></div>
+      <div class="stat"><b>~2,000</b><span>neuromuscular junctions</span></div>
+      <div class="stat"><b>~700</b><span>gap junctions (electrical)</span></div>
+      <div class="stat"><b>56</b><span>glial cells</span></div>
+      <div class="stat"><b>1986</b><span>White, Southgate, Thomson &amp; Brenner, <i>Phil. Trans. R. Soc. B</i></span></div>
+    </div>
+
+    <h3>Every neuron has a name — and neighbours</h3>
+    <p>
+      Names encode class, position and side: in <b>AVAR</b>, the letters identify the neuron class and
+      its anterior–ventral location, and <b>R</b> gives the side. Because connectivity is stereotyped
+      across individuals, a named neuron in your worm is the same cell as in mine.
+      Hover a few examples:
+    </p>
+    <div id="neuronChips"></div>
+    <script>
+    (function(){
+      const box = document.getElementById('neuronChips');
+      if (!box || !window.WORM_CONTENT) return;
+      box.innerHTML = WORM_CONTENT.neuronChips.map(c =>
+        '<span class="neuron-chip" title="' + String(c.title).replace(/"/g, '&quot;') + '">' +
+        '<b>' + c.name + '</b><span>' + c.role + '</span></span>').join('');
+    })();
+    </script>
+
+    <h3>From wiring diagram to experiment</h3>
+    <p>
+      With a known map and ~1&thinsp;mm of transparency, neuroscientists can <b>ablate a single named
+      neuron with a laser</b>, silence it optogenetically, or image its calcium dynamics while the worm
+      moves freely. Labs routinely record <b>whole-nervous-system activity at single-neuron
+      resolution</b> in a behaving animal — something still impossible in a mouse
+      (~70 million neurons) or a human (~86 billion).
+    </p>
+
+    <div class="callout amber">
+      <span class="tag">Big-picture lesson</span>
+      Having the complete anatomical wiring diagram did <b>not</b> make brain activity predictable from
+      structure alone. In 2023 the "wireless" <b>neuropeptidergic connectome</b> (Ripoll-Sánchez et al.)
+      revealed long-range neuromodulatory signalling that dynamically rewires how the anatomical circuit
+      functions — a principle now recognised as equally vital in mammalian brains. The worm's connectome
+      went on to provide the methods and analytical blueprint for the <em>Drosophila</em> connectome
+      (completed 2024) and ongoing mammalian cortical projects.
+    </div>
+  </div>
+</section>
+<section id="learning">
+  <div class="wrap">
+    <p class="kicker">05 · The elegant mind</p>
+    <h2>Learning &amp; memory in 302 neurons</h2>
+    <p class="lead">
+      A worm won't write poetry — but it exhibits <b>behavioural plasticity</b>: it modifies its behaviour
+      based on past experience, the evolutionary and cellular foundation of cognition. Work pioneered by
+      Catharine Rankin, Cornelia Bargmann, Ikue Mori, Coleen Murphy and Steven Flavell shows a
+      302-neuron network executing remarkably sophisticated cognitive operations.
+    </p>
+
+    <h3>A · Non-associative learning: habituation</h3>
+    <p>
+      Rankin et al. (1990) showed that when the agar plate under a worm is tapped, the worm normally
+      reverses direction. With repeated taps it <b>learns to ignore the non-threatening vibration</b>.
+      The memory's lifetime depends on how training was spaced — from minutes (massed training) to
+      over 24 hours (spaced training) — and requires conserved glutamatergic signalling
+      (<i>eat-4</i>, <i>glr-1</i>). Don't take our word for it: run the experiment.
+    </p>
+
+    <div class="panel" id="tapSim">
+      <div class="head">
+        <h3 style="margin:0">🧪 Simulator — the tap-withdrawal experiment</h3>
+        <span class="small muted">modelled on Rankin et al. 1990; simplified for teaching</span>
+      </div>
+      <p class="small muted">You are the tapper. The readout shows the probability that the worm reverses on each tap.
+      "Good memory" means the worm <i>still doesn't respond</i> long after training. Each tap advances simulated time
+      by the protocol's inter-stimulus interval.</p>
+      <div class="sim">
+        <div class="viz">
+          <svg id="simPlate" viewBox="0 0 420 300" role="img" aria-label="Petri plate with a worm; taps make the plate shake">
+            <g id="plateGroup">
+              <circle cx="210" cy="152" r="132" fill="#e9e6da"/>
+              <circle cx="210" cy="152" r="124" fill="#dfd9c2"/>
+              <circle cx="210" cy="152" r="98" fill="#cddc9e" opacity=".75"/>
+              <text x="210" y="262" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#5d6b52">E. coli lawn</text>
+              <text x="210" y="42" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#5d6b52">9 cm agar plate</text>
+              <g id="wormSimGroup" transform="translate(210,150)">
+                <path d="M-48 0 C -30 -13, -12 13, 6 0 S 34 -11, 50 0" fill="none" stroke="#1f6f4a" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="51" cy="0" r="3.4" fill="#0b1210" stroke="#1f6f4a" stroke-width="1.6"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="controls">
+          <label for="protoSel">Training protocol (inter-tap interval)</label>
+          <select id="protoSel">
+            <option value="massed">Massed — tap every 0.5&thinsp;s</option>
+            <option value="mid" selected>Standard — tap every 10&thinsp;s</option>
+            <option value="spaced">Spaced — tap every 60&thinsp;s</option>
+          </select>
+          <div class="rowbtns">
+            <button class="btn small" id="tapBtn">Tap the plate</button>
+            <button class="btn small" id="trainBtn">Auto-run 50-tap training</button>
+          </div>
+          <label for="memWait">Memory test — wait before re-testing</label>
+          <select id="memWait">
+            <option value="1">1 minute</option>
+            <option value="30" selected>30 minutes</option>
+            <option value="360">6 hours</option>
+            <option value="1440">24 hours</option>
+          </select>
+          <div class="rowbtns">
+            <button class="btn small ghost" id="memBtn">Skip time &amp; test</button>
+            <button class="btn small ghost" id="resetSim">Reset</button>
+          </div>
+          <div class="readouts">
+            <div class="readout"><b id="rTrials">0</b><span>taps</span></div>
+            <div class="readout"><b id="rResp">—</b><span>responded</span></div>
+            <div class="readout"><b id="rHab">0%</b><span>habituation</span></div>
+            <div class="readout warn"><b id="rMem">—</b><span>memory left</span></div>
+          </div>
+          <div class="log" id="logSim"><div class="info">Ready. Select a protocol and tap the plate, or auto-run the 50-tap training.</div></div>
+        </div>
+      </div>
+      <div class="verdict" id="tapVerdict"></div>
+      <div style="margin-top:18px">
+        <svg id="tapChart" viewBox="0 0 660 170" aria-label="Response probability across taps"></svg>
+      </div>
+      <div class="grid g2" id="simNotes" style="margin-top:18px"></div>
+      <script>
+      (function(){
+        const box = document.getElementById('simNotes');
+        if (!box || !window.WORM_CONTENT) return;
+        box.innerHTML = WORM_CONTENT.sim.notes.map(n =>
+          '<div class="card"><h4 style="color:' + n.color + '">' + n.title + '</h4>' +
+          '<p class="small" style="margin:0">' + n.html + '</p></div>').join('');
+      })();
+      </script>
+    </div>
+
+    <h3>B · Associative learning &amp; classical conditioning</h3>
+    <p>
+      Despite being blind, worms integrate chemosensory (smell, taste), thermosensory and mechanosensory
+      cues with internal physiological state:
+    </p>
+    <div class="grid g2">
+      <div class="card"><h4>👃 Olfactory &amp; gustatory conditioning</h4>
+        <p class="small" style="margin:0">Worms normally find volatile odours (benzaldehyde, diacetyl) or
+        particular salt concentrations attractive. Pair the cue with <b>starvation</b> and they form an
+        aversive memory, avoiding the cue later; pairing with food reinforces attraction. Textbook
+        classical conditioning — in a dish.</p></div>
+      <div class="card"><h4>🌡️ Thermotaxis</h4>
+        <p class="small" style="margin:0">Worms remember the temperature at which they were fed and later
+        migrate along that isotherm on a thermal gradient. Feed them at a new temperature and the
+        preference updates — a memory of "where I last ate", not a reflex.</p></div>
+      <div class="card"><h4>🦠 Pathogen avoidance</h4>
+        <p class="small" style="margin:0">After ingesting pathogenic <em>Pseudomonas aeruginosa</em>
+        (PA14), worms learn to avoid its odour (Murphy lab). Some pathogen-avoidance memories are even
+        transmitted <b>transgenerationally across several generations via small RNAs</b>.</p></div>
+      <div class="card"><h4>⚖️ Risk–reward decisions</h4>
+        <p class="small" style="margin:0">Given an attractive food odour behind a repellant barrier (high
+        osmolarity, copper ions), worms weigh hunger against danger, adjusting sensory thresholds via
+        <b>dopamine, serotonin, tyramine and octopamine</b> — a value judgement, not a fixed reflex.</p></div>
+    </div>
+
+    <h3>C · Behavioural states &amp; attention-like switching</h3>
+    <p>
+      Flavell and colleagues showed how neuromodulatory circuits generate sustained internal states:
+      worms switch between local <b>"dwelling"</b> (exploiting a food patch) and <b>"roaming"</b>
+      (exploring new territory) — an architecture analogous to arousal and attentional states in mammals,
+      implemented in a few dozen interneurons.
+    </p>
+
+    <h3>D · Molecular machinery of memory — and of forgetting</h3>
+    <div class="grid g3">
+      <div class="card"><h4>Conserved memory toolkit</h4>
+        <p class="small" style="margin:0">Long-term associative memory needs the transcription factor
+        <b>CREB (<i>crh-1</i>)</b>, AMPA/NMDA-type glutamate receptors (<i>glr-1</i>, <i>nmr-1</i>) and
+        cell-adhesion molecules (<i>ncam-1</i>) — the same toolkit underlying synaptic plasticity and
+        long-term potentiation in the mammalian hippocampus.</p></div>
+      <div class="card"><h4>Active forgetting</h4>
+        <p class="small" style="margin:0">Forgetting is not passive decay. Specific interneurons actively
+        <b>erase obsolete odour memories</b> via signalling cascades (e.g. the TIR-1/JNK pathway and
+        neuropeptides), freeing the animal to adapt to a changing environment.</p></div>
+      <div class="card"><h4>Cognitive ageing</h4>
+        <p class="small" style="margin:0">Associative learning and short-term memory decline measurably
+        within the <b>first week of adulthood</b> — while movement persists. This makes worms a premier
+        model for screening interventions (e.g. insulin/IGF-1 pathway mutations like <i>daf-2</i>) that
+        preserve neuronal plasticity with age → <a href="#life">explore below</a>.</p></div>
+    </div>
+
+    <div class="callout">
+      <span class="tag">Why this matters for humans</span>
+      The molecules of worm memory are the molecules of human memory. Conserved: glutamate receptors,
+      dopamine, serotonin, CREB, insulin/IGF-1 signalling. When worm work identifies a genetic target for
+      memory, it frequently leads straight to mammalian — and therapeutic — biology.
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const P0 = 0.95, FLOOR = 0.15;
+  const PROT = {
+    massed:{decay:0.72, hl:6,     isi:'0.5 s',  note:'massed training: deep short-term habituation, memory decays within ~30 min'},
+    mid:   {decay:0.88, hl:90,    isi:'10 s',   note:'standard training: habituation lasts a few hours'},
+    spaced:{decay:0.965,hl:2100,  isi:'60 s',   note:'spaced training: long-term memory, persists >24 h, protein-synthesis dependent'}
+  };
+  let st = null;
+  const pts = [];
+
+  function fresh(){ return {n:0, resp:0, p:P0, lastMem:null, running:false, trained:false}; }
+  function proto(){ return PROT[$('protoSel').value]; }
+
+  const log = (html, cls) => {
+    const d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.innerHTML = html;
+    const box = $('logSim');
+    box.appendChild(d);
+    while (box.children.length > 60) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  };
+
+  // ---- chart ----
+  const W=660, H=170, padL=46, padB=26, padT=12, padR=10;
+  function drawChart(){
+    const svg = $('tapChart');
+    let s = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="rgba(148,199,170,.35)"/>
+             <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="rgba(148,199,170,.35)"/>`;
+    [0,.5,1].forEach(v=>{
+      const y = H-padB-(H-padB-padT)*v;
+      s += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(148,199,170,.12)"/>
+            <text x="${padL-8}" y="${y+4}" text-anchor="end" font-family="ui-monospace" font-size="11" fill="#7e978b">${v*100}%</text>`;
+    });
+    s += `<text x="${W/2}" y="${H-6}" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#7e978b">tap number →</text>
+          <text x="14" y="${H/2}" text-anchor="middle" transform="rotate(-90 14 ${H/2})" font-family="ui-monospace" font-size="11" fill="#7e978b">P(reverse)</text>`;
+    const maxN = Math.max(20, pts.length);
+    const px = n => padL + (W-padL-padR) * (n-1)/maxN;
+    const py = v => (H-padB) - (H-padB-padT)*v;
+    if (pts.length>1){
+      s += `<polyline fill="none" stroke="#4ff09a" stroke-width="2.5" points="${pts.map((v,i)=>px(i+1)+','+py(v)).join(' ')}"/>`;
+    }
+    pts.forEach((v,i)=>{ s += `<circle cx="${px(i+1)}" cy="${py(v)}" r="2.6" fill="${v<0.5?'#4ff09a':'#5fd4ff'}"/>`; });
+    svg.innerHTML = s;
+  }
+
+  function readouts(){
+    $('rTrials').textContent = st.n;
+    $('rResp').textContent = st.n ? Math.round(100*st.resp/st.n)+'%' : '—';
+    $('rHab').textContent = Math.round(100*(1-(st.p-FLOOR)/(P0-FLOOR)))+'%';
+    $('rMem').textContent = st.lastMem===null ? '—' : Math.round(100*st.lastMem)+'%';
+    $('memBtn').disabled = !st.trained || st.running;
+    $('tapBtn').disabled = st.running;
+    $('trainBtn').disabled = st.running;
+  }
+
+  function doTap(auto){
+    st.n++;
+    const pr = proto();
+    st.p = FLOOR + (st.p-FLOOR)*pr.decay;
+    const responds = Math.random() < Math.max(0.02, st.p);
+    if (responds) st.resp++;
+    pts.push(st.p); if (pts.length>72) pts.shift();
+    if (!auto || st.n%5===0)
+      log(`Tap ${st.n} <span class="muted">(${pr.isi} interval)</span> — ${responds ? 'worm <b>reverses</b>' : 'no response <span class="good">(learned to ignore)</span>'} · P≈${Math.round(st.p*100)}%`, responds?'':'good');
+    // worm animation
+    const plate = $('plateGroup'), worm = $('wormSimGroup');
+    plate.classList.remove('shake'); void plate.offsetWidth; plate.classList.add('shake');
+    if (responds){
+      worm.classList.add('dart');
+      setTimeout(()=>worm.classList.remove('dart'), 520);
+    }
+    drawChart(); readouts();
+    return responds;
+  }
+
+  function tapOnce(){
+    if (st.running) return;
+    st.trained = true;
+    doTap(false);
+    if (st.lastMem!==null){ st.lastMem=null; $('tapVerdict').classList.remove('show'); }
+    readouts();
+  }
+
+  function runTraining(){
+    if (st.running) return;
+    const pr = proto();
+    st.running = true; readouts();
+    log(`— starting 50-tap ${pr.isi}-interval training —`, 'info');
+    let i=0;
+    const iv = setInterval(()=>{
+      doTap(true);
+      if (++i>=50){
+        clearInterval(iv);
+        st.running=false; st.trained=true; readouts();
+        log(`Training done: 50 taps @ ${pr.isi}. ${pr.note}.`, 'warn');
+        log('Now skip time and run the memory test.', 'info');
+      }
+    }, 95);
+  }
+
+  function memoryTest(){
+    if (!st.trained || st.running) return;
+    const waitMin = parseInt($('memWait').value,10);
+    const pr = proto();
+    const Rm = Math.pow(2, -waitMin/pr.hl);            // fraction of habituation memory remaining
+    const pTest = st.p + (P0-st.p)*(1-Rm);              // response probability after the wait
+    st.lastMem = Rm;
+    const fmt = waitMin>=60 ? (waitMin/60)+' h' : waitMin+' min';
+    const v = $('tapVerdict');
+    let verdict, cls;
+    if (Rm>=0.6){ verdict='<b class="good">Remembered.</b> The worm still largely ignores the tap — memory intact.'; cls='good'; }
+    else if (Rm>=0.25){ verdict='<b class="mid">Fading.</b> Part of the habituation memory has decayed; the response is partially recovering.'; cls='mid'; }
+    else { verdict='<b class="bad">Forgotten.</b> The memory has decayed and responding has returned to near-baseline.'; cls='bad'; }
+    v.innerHTML = `<p style="margin:0">${verdict} <span class="small muted">(waited ${fmt} after ${pr.isi}-interval training)</span></p>
+      <p class="small muted" style="margin:6px 0 0">Memory strength remaining: <b style="color:var(--amber)">${Math.round(Rm*100)}%</b> ·
+      predicted response now: <b>${Math.round(pTest*100)}%</b> (baseline ${Math.round(P0*100)}%).</p>
+      <p class="small muted" style="margin:6px 0 0">Now try the <b>same wait</b> with the other protocols — only spaced training builds &gt;24&thinsp;h memory.</p>`;
+    v.classList.add('show');
+    log(`Memory test after ${fmt}: ${Math.round(Rm*100)}% of habituation memory remains (${cls==='good'?'retained':cls==='mid'?'fading':'forgotten'}).`, cls);
+    if (window.Voice && Voice.isEnabled()) {
+      const word = cls === 'good' ? 'Remembered' : cls === 'mid' ? 'Fading' : 'Forgotten';
+      /* static build: the exact strength % stays on screen; narration uses the
+         pre-rendered clip for this verdict × wait combination */
+      Voice.speak(word + '. Memory tested after ' + fmt + '.', { auto: true, key: 'mem-' + cls + '-' + waitMin });
+    }
+    readouts();
+  }
+
+  function reset(){
+    st = fresh(); pts.length = 0;
+    $('logSim').innerHTML = '<div class="info">Reset. Select a protocol and tap the plate, or auto-run the 50-tap training.</div>';
+    $('tapVerdict').classList.remove('show');
+    if (window.Voice) Voice.stop();   // experiment reset → silence narration (brief rule 8)
+    drawChart(); readouts();
+  }
+
+  $('tapBtn').addEventListener('click', tapOnce);
+  $('trainBtn').addEventListener('click', runTraining);
+  $('memBtn').addEventListener('click', memoryTest);
+  $('resetSim').addEventListener('click', reset);
+  reset();
+})();
+</script>
+<section id="life">
+  <div class="wrap">
+    <p class="kicker">06 · Development &amp; ageing</p>
+    <h2>Three days to adulthood, three weeks to goodbye</h2>
+    <p class="lead">
+      Drag the slider through a worm's life. Watch development sprint past, self-fertilisation fill the
+      plate with ~300 clones, associative memory peak — and then decline within the first week of
+      adulthood, long before the animal stops moving. Then overlay a <i>daf-2</i> mutant and see what
+      slowing insulin/IGF-1 signalling does to the curves.
+    </p>
+
+    <div class="panel">
+      <div class="head">
+        <h3 style="margin:0">🧭 Explorer — a life in 20 days</h3>
+        <span class="small muted">illustrative curves, simplified from published survivorship &amp; learning data</span>
+      </div>
+      <label for="daySlider">Age (days after egg-laying)</label>
+      <input type="range" id="daySlider" min="0" max="20" step="0.1" value="3">
+      <div class="life-stage" id="stageBox">Young adult · day 3.0</div>
+
+      <div class="readouts">
+        <div class="readout"><b id="rDay">3.0</b><span>day</span></div>
+        <div class="readout"><b id="rProg">~120</b><span>self-progeny laid</span></div>
+        <div class="readout"><b id="rSurv">~99%</b><span>surviving (WT)</span></div>
+        <div class="readout warn"><b id="rMemL">~100%</b><span>memory vs. peak</span></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <svg id="lifeChart" viewBox="0 0 680 250" aria-label="Survival, memory and progeny curves across the worm's life"></svg>
+        <div class="legend">
+          <span><i style="background:#5fd4ff"></i>survivorship (wild type)</span>
+          <span><i style="background:#4ff09a"></i>associative memory (wild type)</span>
+          <span><i style="background:#ffc65c"></i>cumulative self-progeny ÷300</span>
+          <span><i style="background:#b8a1ff"></i><i>daf-2</i> mutant (dashed)</span>
+        </div>
+        <label class="toggle" style="margin-top:12px">
+          <input type="checkbox" id="daf2Toggle">
+          Overlay <i>daf-2</i> loss-of-function mutant (reduced insulin/IGF-1 signalling)
+        </label>
+      </div>
+
+      <h4 style="margin-top:22px">Milestones reached so far</h4>
+      <ul class="milestones" id="mileList"></ul>
+    </div>
+
+    <div class="grid g3">
+      <div class="card"><h4 style="color:var(--cyan)">The insulin/IGF-1 axis</h4>
+        <p class="small" style="margin:0">Single-gene mutations in the insulin/IGF-1 receptor
+        <i><b>daf-2</b></i> dramatically extend lifespan and preserve associative memory into old age,
+        acting through the transcription factor <i>daf-16</i>/FOXO. The same pathway regulates ageing and
+        cognitive resilience in mice — and correlates with exceptional human longevity.</p></div>
+      <div class="card"><h4 style="color:var(--pink)">Gut–body–brain axis</h4>
+        <p class="small" style="margin:0">Non-neuronal tissues — gut, skin (hypodermis), germline — send
+        chemical signals that regulate neuronal memory and ageing. Unpicking this inter-organ
+        communication is a major frontier of worm research.</p></div>
+      <div class="card"><h4 style="color:var(--amber)">Cognitive healthspan ≠ lifespan</h4>
+        <p class="small" style="margin:0">Worms lose associative learning within ~7–10 days of adulthood
+        while still moving normally — letting researchers separate <i>cognitive healthspan</i> from mere
+        survival, and screen for interventions that keep the mind young after the body is done.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const W=680,H=250,padL=46,padB=30,padT=14,padR=12;
+  const px = d => padL + (W-padL-padR)*d/20;
+  const py = v => (H-padB) - (H-padB-padT)*v/100;
+
+  const survWT   = d => 100/(1+Math.exp((d-17.5)/1.6));
+  const survDaf  = d => 100/(1+Math.exp((d-28.5)/2.2));
+  const memWT    = d => d<3 ? 100 : 100*Math.exp(-(d-3)/6);
+  const memDaf   = d => d<3 ? 100 : 100*Math.exp(-(d-3)/22);
+  const smooth = t => { t=Math.min(1,Math.max(0,t)); return t*t*(3-2*t); };
+  const progWT  = d => d<3 ? 0 : 300*smooth((d-3)/3.5);
+  const progDaf = d => d<3 ? 0 : 300*smooth((d-3)/6);
+
+  function pathOf(f){
+    let p='';
+    for(let d=0; d<=20.01; d+=0.2) p += (p?' L':'M')+px(d).toFixed(1)+' '+py(f(d)).toFixed(1);
+    return p;
+  }
+
+  function draw(){
+    const day = parseFloat($('daySlider').value);
+    const daf = $('daf2Toggle').checked;
+    let s = '';
+    for(let v=0; v<=100; v+=25)
+      s += `<line x1="${padL}" y1="${py(v)}" x2="${W-padR}" y2="${py(v)}" stroke="rgba(148,199,170,.1)"/>
+            <text x="${padL-7}" y="${py(v)+4}" text-anchor="end" font-family="ui-monospace" font-size="11" fill="#7e978b">${v}%</text>`;
+    for(let d=0; d<=20; d+=5)
+      s += `<text x="${px(d)}" y="${H-8}" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#7e978b">day ${d}</text>`;
+    s += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="rgba(148,199,170,.35)"/>
+          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="rgba(148,199,170,.35)"/>`;
+    s += `<path d="${pathOf(progWT)}" fill="none" stroke="#ffc65c" stroke-width="2.5"/>`;
+    s += `<path d="${pathOf(survWT)}" fill="none" stroke="#5fd4ff" stroke-width="2.5"/>`;
+    s += `<path d="${pathOf(memWT)}" fill="none" stroke="#4ff09a" stroke-width="2.5"/>`;
+    if(daf){
+      s += `<path d="${pathOf(survDaf)}" fill="none" stroke="#b8a1ff" stroke-width="2.5" stroke-dasharray="7 5"/>
+            <path d="${pathOf(memDaf)}" fill="none" stroke="#b8a1ff" stroke-width="2.5" stroke-dasharray="7 5"/>
+            <text x="${W-padR}" y="${py(102.2)}" text-anchor="end" font-family="ui-monospace" font-size="11" fill="#b8a1ff">dashed: daf-2 curves continue beyond day 20</text>`;
+    }
+    s += `<line x1="${px(day)}" y1="${padT}" x2="${px(day)}" y2="${H-padB}" stroke="rgba(232,242,236,.55)" stroke-dasharray="4 4"/>`;
+    s += `<circle cx="${px(day)}" cy="${py(survWT(day))}" r="4" fill="#5fd4ff"/>
+          <circle cx="${px(day)}" cy="${py(memWT(day))}" r="4" fill="#4ff09a"/>
+          <circle cx="${px(day)}" cy="${py(progWT(day))}" r="4" fill="#ffc65c"/>`;
+    if(daf){
+      s += `<circle cx="${px(day)}" cy="${py(survDaf(day))}" r="4" fill="#b8a1ff"/>
+            <circle cx="${px(day)}" cy="${py(memDaf(day))}" r="4" fill="#b8a1ff"/>`;
+    }
+    $('lifeChart').innerHTML = s;
+
+    // stage
+    const stages = WORM_CONTENT.lifecycle.stages;
+    let name = stages[0][1];
+    for(const [d,n] of stages) if(day>=d) name = n;
+    $('stageBox').textContent = name + ' · day ' + day.toFixed(1);
+    $('rDay').textContent = day.toFixed(1);
+    $('rProg').textContent = '~' + Math.round(progWT(day));
+    $('rSurv').textContent = Math.round(survWT(day)) + '%';
+    $('rMemL').textContent = Math.round(memWT(day)) + '%';
+
+    // milestones
+    const miles = WORM_CONTENT.lifecycle.milestones;
+    let ul='';
+    for(const [d,t] of miles){
+      const passed = day>=d;
+      ul += `<li style="color:${passed?'var(--ink2)':'var(--ink3)'}">${passed?'✅':'⬜'} <b style="font-family:var(--mono);font-size:13px;color:${passed?'var(--gfp)':'var(--ink3)'}">day ${d}</b> — ${t}</li>`;
+    }
+    if(daf) ul += WORM_CONTENT.lifecycle.daf2Note;
+    $('mileList').innerHTML = ul;
+  }
+  $('daySlider').addEventListener('input', draw);
+  $('daf2Toggle').addEventListener('change', draw);
+  draw();
+})();
+</script>
+<section id="debate">
+  <div class="wrap">
+    <p class="kicker">07 · Critical thinking</p>
+    <h2>How far can worm results be trusted?</h2>
+    <p class="lead">
+      A live scientific debate: when a worm finding points at a mammalian brain, is it a beacon or a
+      red herring? Both camps agree on the answer's shape — <i>it depends what level you're looking at</i>.
+    </p>
+
+    <div class="grid g2">
+      <div class="card" style="border-color:rgba(79,240,154,.45)">
+        <h4>✅ The reductionist case (strengths)</h4>
+        <p class="small">Biochemical pathways — neurotransmitters, GPCRs, ion channels, CREB — and network
+        motifs (feedforward loops, mutual inhibition) are deeply conserved. <em>C. elegans</em> is the
+        only system where a complete causal chain can be traced:
+        <b>gene → molecule → single synapse → whole-nervous-system activity → behaviour</b>.</p>
+      </div>
+      <div class="card" style="border-color:rgba(255,125,125,.45)">
+        <h4>⚠️ The structural critique (limitations)</h4>
+        <p class="small">Worm neurons mostly signal via <b>graded potentials</b>, not all-or-none sodium
+        action potentials, and rely heavily on <b>"wireless" neuropeptide and monoamine signalling</b>
+        that is invisible in the anatomical wiring diagram. With no myelin, no blood–brain barrier and no
+        layered cortex, circuit-level algorithms may differ substantially from vertebrate brains.</p>
+      </div>
+    </div>
+
+    <h3>Translational track record</h3>
+    <div class="tbl-scroll">
+    <table class="tbl">
+      <tr><th>Discovery in the worm</th><th>Human consequence</th><th>Verdict</th></tr>
+      <tr><td>Apoptosis genetics (<i>ced-3, ced-4, ced-9</i>) — Brenner, Horvitz, Sulston · 2002 Nobel</td>
+          <td>Human homologue of <i>ced-9</i> is <b>BCL-2</b> → understanding neurodegeneration and targeted cancer drugs such as <b>venetoclax</b> (FDA-approved)</td><td>Direct hit</td></tr>
+      <tr><td>RNA interference — Fire &amp; Mello, 1998 · 2006 Nobel</td>
+          <td>Conserved across eukaryotes; created an entire class of FDA-approved <b>siRNA therapeutics</b></td><td>Direct hit</td></tr>
+      <tr><td>Insulin/IGF-1 ageing (<i>daf-2, daf-16</i>/FOXO); memory genes (<i>crh-1</i>/CREB, <i>glr-1</i>, <i>nmr-1</i>)</td>
+          <td>Same pathways regulate ageing &amp; hippocampal plasticity in mammals; correlate with human longevity</td><td>Strong</td></tr>
+      <tr><td>Connectomics methods (White et al. 1986)</td>
+          <td>Blueprint for the <em>Drosophila</em> connectome (2024) and mammalian cortical mapping projects</td><td>Methodological</td></tr>
+      <tr><td>Macro-circuit architecture (executive control, episodic memory)</td>
+          <td>Cannot be modelled — no cortex, no myelin, no vertebrate brain structures</td><td>Out of scope</td></tr>
+    </table>
+    </div>
+
+    <h3>Worm vs. mouse, at a glance</h3>
+    <div class="tbl-scroll">
+    <table class="tbl">
+      <tr><th>Dimension</th><th><em>C. elegans</em></th><th>Mouse (~70M neurons)</th><th>Translational record</th></tr>
+      <tr><td>Genetic &amp; drug discovery</td><td>Unbiased genome-wide screens, days–weeks, tens of thousands of animals</td><td>Targeted validation of top candidates; months–years</td><td>High</td></tr>
+      <tr><td>Neural circuit dynamics</td><td>Whole-system single-neuron recording in freely moving animals</td><td>Regional recordings from neural ensembles in complex tasks</td><td>Moderate–High</td></tr>
+      <tr><td>Higher cognition &amp; anatomy</td><td>Foundational plasticity: associative learning, forgetting</td><td>Cortical circuits, episodic memory, psychiatric phenotypes</td><td>Low–Moderate</td></tr>
+    </table>
+    </div>
+
+    <div class="callout amber">
+      <span class="tag">The one-sentence summary</span>
+      Trust worm <b>genes and biochemical pathways</b> — they transfer reliably to mammals. Be cautious
+      extrapolating worm <b>macro-circuit architecture</b>: the wiring diagram turned out to be necessary
+      but not sufficient, and the 2023 neuropeptidergic connectome proved that structure alone doesn't
+      predict function — in worms or in us.
+    </div>
+  </div>
+</section>
+<section id="timeline">
+  <div class="wrap">
+    <p class="kicker">08 · History</p>
+    <h2>Six decades of the worm project</h2>
+    <p class="lead">Click an event to expand it. Gold dots mark Nobel Prizes — three of them.</p>
+    <div class="tl" id="tlRoot"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const events = WORM_CONTENT.timeline;
+  const root = document.getElementById('tlRoot');
+  root.innerHTML = events.map((e,i)=>`
+    <div class="tl-item ${e.nobel?'nobel':''}">
+      <button class="tl-btn" data-i="${i}" aria-expanded="false">
+        <span class="tl-year">${e.y}</span>
+        <span class="tl-dot"></span>
+        <span class="tl-title">${e.t}${e.nobel?'<span class="nb">NOBEL</span>':''}</span>
+      </button>
+      <div class="tl-body" id="tlb${i}">${e.b}</div>
+    </div>`).join('');
+  root.querySelectorAll('.tl-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const body = document.getElementById('tlb'+btn.dataset.i);
+      const open = body.classList.toggle('show');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+})();
+</script>
+<section id="future">
+  <div class="wrap">
+    <p class="kicker">09 · Horizons</p>
+    <h2>Where the worm goes next</h2>
+    <p class="lead">
+      Worm research is shifting from single genes to whole-organism physiology, computational modelling
+      and high-throughput therapeutics. And no — advances like CRISPR haven't made the worm obsolete;
+      they've multiplied what one millimetre of worm can do.
+    </p>
+
+    <div class="grid g2">
+      <div class="card"><span class="icon">🖥️</span><h4>1 · The <i>in silico</i> worm</h4>
+        <p class="small">Physical connectome + wireless neuropeptide map + single-neuron expression atlas
+        (CeNGEN) = the most realistic candidate for a <b>biophysically accurate whole-animal digital
+        twin</b>. Worm circuit dynamics are already inspiring more energy-efficient, adaptive artificial
+        neural networks (e.g. liquid time-constant networks).</p></div>
+      <div class="card"><span class="icon">🧠</span><h4>2 · Cognitive ageing &amp; the gut–body–brain axis</h4>
+        <p class="small">Memory fails within ~7–10 days of adulthood, long before movement does — a
+        premier system for separating <b>cognitive healthspan from lifespan</b>. New discoveries show
+        gut, skin and germline tissues sending chemical signals that regulate neuronal memory and
+        ageing.</p></div>
+      <div class="card"><span class="icon">💊</span><h4>3 · High-throughput neurotherapeutics</h4>
+        <p class="small">Automated microfluidics + AI behaviour tracking make worms an ethical, rapid
+        preclinical filter (supporting the "3Rs" to reduce vertebrate testing). Transgenic worms
+        expressing human <b>amyloid-β, tau or α-synuclein</b> screen thousands of candidate
+        neuroprotective molecules before anything touches a mouse.</p></div>
+      <div class="card"><span class="icon">🦠</span><h4>4 · Microbiome &amp; environmental neuroscience</h4>
+        <p class="small">Worms can be fed strictly defined single-species or synthetic bacterial
+        communities — unmatched precision for identifying the <b>exact bacterial metabolites</b> that
+        alter host neurotransmitters, stress responses and behaviour.</p></div>
+    </div>
+
+    <div class="callout">
+      <span class="tag">Still relevant?</span>
+      Worms aren't competing with mammals — they're the front end of a <b>cross-species pipeline</b>:
+      cheap, fast, genome-wide discovery in the worm, then mechanistic validation in mice and clinical
+      translation. The worm found apoptosis, RNAi and the insulin/IGF-1 ageing axis before mammalian
+      science knew to look for them.
+    </div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="wrap">
+    <p class="kicker">10 · Self-assessment</p>
+    <h2>Quiz: how elegant is your understanding?</h2>
+    <p class="lead">Ten questions at exam level, drawn straight from the material above. Explanations appear after each answer.</p>
+
+    <div class="panel quiz-box" id="quizBox">
+      <div class="q-progress" id="qProgress"></div>
+      <div class="q-track"><i id="qTrackFill"></i></div>
+      <div id="qBody"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const QS = WORM_CONTENT.quiz;
+
+  let idx=0, score=0, answered=false;
+  const $ = id => document.getElementById(id);
+
+  function render(){
+    answered=false;
+    if(idx >= QS.length){ return finish(); }
+    $('qProgress').textContent = 'QUESTION '+(idx+1)+' / '+QS.length+' · SCORE '+score;
+    $('qTrackFill').style.width = (100*idx/QS.length)+'%';
+    const q = QS[idx];
+    let html = `<div class="q-text">${q.q}</div><div class="opts">` +
+      q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. &nbsp;${o}</button>`).join('') +
+      `</div><div class="q-expl" id="qExpl"></div>
+       <div class="rowbtns" style="margin-top:16px"><button class="btn small" id="qNext" disabled>Next question →</button></div>`;
+    $('qBody').innerHTML = html;
+    $('qBody').querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>pick(parseInt(btn.dataset.i,10), btn));
+    });
+    $('qNext').addEventListener('click', ()=>{ idx++; render(); });
+  }
+
+  function pick(i, btn){
+    if(answered) return;
+    answered=true;
+    const q = QS[idx];
+    const opts = $('qBody').querySelectorAll('.opt');
+    opts.forEach(b=>{ b.disabled=true; });
+    const correct = i===q.a;
+    if(correct){ score++; btn.classList.add('correct'); }
+    else { btn.classList.add('wrong'); opts[q.a].classList.add('correct'); }
+    const ex = $('qExpl');
+    ex.innerHTML = (correct?'<b style="color:var(--gfp)">Correct. </b>':'<b style="color:var(--red)">Not quite. </b>') + q.e;
+    ex.classList.add('show');
+    $('qNext').disabled = false;
+    $('qProgress').textContent = 'QUESTION '+(idx+1)+' / '+QS.length+' · SCORE '+score;
+  }
+
+  function finish(){
+    $('qProgress').textContent = 'COMPLETE';
+    $('qTrackFill').style.width = '100%';
+    const rank = score>=10 ? 'Nobel-worthy — Brenner would be proud.'
+               : score>=8  ? 'Senior postdoc of the worm world.'
+               : score>=5  ? 'Competent L4 larva — nearly there.'
+               : score>=2  ? 'Newly hatched L1 — keep growing.'
+               : 'Single cell — development pending.';
+    $('qBody').innerHTML = `<div class="q-score">
+      <div class="big">${score} / ${QS.length}</div>
+      <div class="rank">${rank}</div>
+      <p class="small muted" style="max-width:52ch;margin:0 auto 18px">Every answer is anchored in the sections above and the
+      <a href="#refs">reference list</a>. Re-run the tap simulator or the life-cycle explorer if any question felt shaky.</p>
+      <button class="btn" id="qRestart">Retake the quiz</button></div>`;
+    $('qRestart').addEventListener('click', ()=>{ idx=0; score=0; if (window.Voice) Voice.stop(); render(); });
+    if (window.Voice && Voice.isEnabled()) {
+      Voice.speak('Quiz complete. You scored ' + score + ' out of ' + QS.length + '. ' + rank, { auto: true, key: 'quiz-' + score });
+    }
+  }
+  render();
+})();
+</script>
+<section id="refs">
+  <div class="wrap">
+    <p class="kicker">11 · Sources</p>
+    <h2>References &amp; further reading</h2>
+    <p class="lead">Everything on this page is grounded in the briefing document and the literature below.</p>
+    <ol class="reflist">
+      <li>Brenner, S. (1974). "The genetics of <em>Caenorhabditis elegans</em>." <i>Genetics</i>, 77(1), 71–94.</li>
+      <li>Sulston, J. E., Schierenberg, E., White, J. G., &amp; Thomson, J. N. (1983). "The embryonic cell lineage of the nematode <em>Caenorhabditis elegans</em>." <i>Nature</i>, 303, 735–738.</li>
+      <li>White, J. G., Southgate, E., Thomson, J. N., &amp; Brenner, S. (1986). "The structure of the nervous system of the nematode <em>Caenorhabditis elegans</em>." <i>Philosophical Transactions of the Royal Society B</i>, 314(1165), 1–340.</li>
+      <li>Chalfie, M., Tu, Y., Euskirchen, G., Ward, W. W., &amp; Prasher, D. C. (1994). "Green fluorescent protein as a marker for gene expression." <i>Science</i>, 263(5148), 802–805.</li>
+      <li>The <em>C. elegans</em> Sequencing Consortium (1998). "Genome sequence of the nematode <em>C. elegans</em>: a platform for investigating biology." <i>Science</i>, 282, 2012–2018.</li>
+      <li>Fire, A., Xu, S., Montgomery, M. K., Kostas, S. A., Driver, S. E., &amp; Mello, C. C. (1998). "Potent and specific genetic interference by double-stranded RNA in <em>Caenorhabditis elegans</em>." <i>Nature</i>, 391, 806–811.</li>
+      <li>Rankin, C. H., Beck, C. D., &amp; Chiba, C. M. (1990). "<em>Caenorhabditis elegans</em>: a new model system for the study of learning and memory." <i>Behavioural Brain Research</i>, 37(1), 89–92.</li>
+      <li>Ardiel, E. L., &amp; Rankin, C. H. (2010). "An elegant mind: learning and memory in <em>Caenorhabditis elegans</em>." <i>Learning &amp; Memory</i>, 17(4), 191–201.</li>
+      <li>Sasakura, H., &amp; Mori, I. (2013). "Behavioral plasticity, learning, and memory in <em>C. elegans</em>." <i>Current Opinion in Neurobiology</i>, 23(1), 92–99.</li>
+      <li>Ripoll-Sánchez, L., et al. (2023). "The neuropeptidergic connectome of <em>C. elegans</em>." <i>Neuron</i>, 111(22), 3570–3589.</li>
+      <li>Randi, F., Sharma, A. K., Dvali, S., &amp; Leifer, A. M. (2023). "Neural signal propagation atlas of <em>Caenorhabditis elegans</em>." <i>Nature</i>, 623, 406–414.</li>
+      <li>Horvitz, H. R., et al. (2025). "From nematode to Nobel: how community-shared resources fueled the rise of <em>Caenorhabditis elegans</em> as a research organism." <i>PNAS</i>.</li>
+      <li>Zhou, J., &amp; Murphy, C. T. (2025). "<em>C. elegans</em> cognitive decline with age: more than just wiggling." <i>Cold Spring Harbor Symposia on Quantitative Biology</i> / PMC.</li>
+      <li>Haque, S., et al. (2025). "Effectiveness of <em>Caenorhabditis elegans</em> as an experimental model in biomedical research: a systematic review." <i>International Journal of Current Pharmaceutical Review and Research</i>, 17(1), 483–500.</li>
+    </ol>
+
+    <div class="callout cyan">
+      <span class="tag">Teaching notes</span>
+      The tap-habituation simulator and life-cycle explorer use <b>mathematically simplified models</b>
+      calibrated to the qualitative findings of the literature (decay rates, spacing effects, lifespan
+      extension) — they illustrate mechanisms, not exact lab data. For raw data and protocols, start with
+      WormAtlas, WormBase, and the Rankin / Murphy lab publications above.
+    </div>
+
+    <div class="callout cyan">
+      <span class="tag">For maintainers</span>
+      All structured facts on this page — anatomy part dossiers, neuron name-cards, timeline events,
+      quiz questions, life-cycle milestones and simulator notes — live in <b>content.js</b> next to this
+      file, with the schema documented inline and in <b>DEVELOPERS.md</b>. Correct or extend the data
+      there and the page re-renders automatically; a validation pass in the browser console flags
+      anything malformed. When you change factual content, please bump
+      <span style="font-family:var(--mono)">meta.version</span> and
+      <span style="font-family:var(--mono)">meta.lastReviewed</span> (shown in the footer below).
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <svg class="worm-mini" width="120" height="26" viewBox="0 0 120 26" aria-hidden="true">
+      <path d="M8 14 C 26 4, 42 24, 60 13 S 92 5, 112 13" fill="none" stroke="#4ff09a" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <p>An Elegant Mind — an interactive study resource on <em>Caenorhabditis elegans</em>.</p>
+    <p class="small">Compiled and adapted from the briefing document "Caenorhabditis elegans" (Brenner 1974; White et al. 1986; Rankin et al. 1990; and sources cited throughout). Illustrative curves and simulated data in the interactives are simplified for teaching and are labelled as such — see the notes under each activity.</p>
+    <p class="small" id="contentMeta" style="font-family:var(--mono);color:var(--gfp)"></p>
+    <p class="small">Static HTML + <span style="font-family:var(--mono)">content.js</span> + <span style="font-family:var(--mono)">voice.js</span> + <span style="font-family:var(--mono)">anatomy-explorer.js</span> — works offline from a double-click. Narration uses the local vox TTS daemon when it is running (requires nothing from the page) and falls back to your browser's built-in voice otherwise. Maintainers: see <b>DEVELOPERS.md</b>.</p>
+  </div>
+</footer>
+
+<script>
+// load-failure guard: if the data files didn't load, say so loudly instead of
+// leaving a silent, half-working page (e.g. files missing after copying only
+// the HTML, or a stale offline copy that needs a reload)
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.WORM_CONTENT && window.Voice) return;
+  const missing = [!window.WORM_CONTENT && 'content.js', !window.Voice && 'voice.js'].filter(Boolean).join(' and ');
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#2a1518;color:#ffd9d9;border:1px solid #ff7d7d;border-radius:12px;padding:14px 18px;font:14px/1.5 sans-serif;max-width:560px';
+  d.innerHTML = '<b>⚠ This page could not load ' + (missing || 'its data files') + '.</b><br>' +
+    'Those files must sit in the same folder as this HTML file. Reload the page to try again — ' +
+    'if a local server was down, opening the file directly from its folder also works.';
+  document.body.appendChild(d);
+});
+</script>
+
+<script>
+// reading progress bar + content version stamp (from content.js meta)
+const bar = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+}, {passive:true});
+(function () {
+  const meta = window.WORM_CONTENT && WORM_CONTENT.meta;
+  const el = document.getElementById('contentMeta');
+  if (meta && el) el.textContent = 'Content version ' + meta.version + ' · last reviewed ' + meta.lastReviewed + ' · structured data: content.js';
+})();
+</script>
+</body>
+</html>

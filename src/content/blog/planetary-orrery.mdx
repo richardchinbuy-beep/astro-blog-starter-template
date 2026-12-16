@@ -1,0 +1,42 @@
+---
+title: "Orrery — a Planetary Systems Simulator"
+description: "Real Keplerian orbital mechanics in the browser: hover cards, tabbed dossiers, live vis-viva speeds, and a comet that actually behaves like Halley's."
+pubDate: "Dec 16 2026 10:00"
+category: simulations
+tags: ["orbital-mechanics", "astronomy", "kepler", "solar-system"]
+---
+
+import EmbedFrame from '../../components/EmbedFrame.astro';
+
+Orrery propagates planets, moons and comets from **classical orbital elements**
+— semi-major axis, eccentricity, inclination, node, perihelion argument and
+mean longitude at epoch — solving Kepler's equation every frame. Nothing is
+faked: eccentric orbits precess correctly on screen, retrograde comets swing
+through perihelion at the right relative speeds, and the readouts are computed
+from the same state vectors the renderer draws.
+
+<EmbedFrame src="/simulations/planetary-sim/" title="Planetary systems simulator" label="SIM://ORRERY" />
+
+## Features
+
+- **Hover cards** — type, distance, instantaneous orbital speed (vis-viva),
+  radius, temperature and a one-liner for any body.
+- **Tabbed detail modal** — Overview, Physical (density, gravity, escape
+  velocity, atmospheric composition bars), Orbit & motion with live values,
+  moons, and facts. Page through a system with ◀ ▶, or ◎ Focus to center and
+  follow a body.
+- **Glossary** — every object in a searchable, filterable, sortable panel,
+  scoped to the current system or all registered systems.
+- **Time control** — run the clock faster and watch Kepler's second law in the
+  comet's speed-up near perihelion.
+
+## Why Keplerian elements
+
+Rendering planets on circles is easy; rendering them from the same six
+parameters astronomers use means the simulation inherits real structure for
+free — retrograde motion, inclination views, tidal locking timescales — and
+new systems can be added by typing in elements from a table, no code changes.
+Watch Halley make its dive: the 1960s-vintage numbers are in there.
+
+Like everything in this section, it's plain HTML/CSS/JavaScript with zero
+dependencies — view source is the documentation.

@@ -5,10 +5,20 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import CategoryChip from '../components/CategoryChip.astro';
+import PostCard from '../components/PostCard.astro';
 import { SITE_AUTHOR, SITE_URL } from '../consts';
+
+interface SiblingPost {
+	title: string;
+	description: string;
+	pubDate: Date;
+	category: string;
+	url: string;
+}
 
 type Props = Partial<CollectionEntry<'blog'>['data']> & {
 	readingTime?: string;
+	siblings?: SiblingPost[];
 };
 
 const {
@@ -20,6 +30,7 @@ const {
 	category,
 	tags,
 	readingTime,
+	siblings,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -98,6 +109,44 @@ const jsonLd = {
 			.title h1 {
 				margin: 0;
 			}
+			.crumbs {
+				display: flex;
+				justify-content: center;
+				gap: 0.7em;
+				margin: 0 0 1em;
+				font-size: 0.72rem;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+			}
+			.crumbs a {
+				color: var(--text-dim);
+				text-decoration: none;
+			}
+			.crumbs a:hover {
+				color: var(--accent);
+				text-shadow: var(--glow);
+			}
+			.crumbs .sep {
+				color: var(--text-faint);
+			}
+			.more {
+				margin-top: 3.5em;
+				padding-top: 2em;
+				border-top: 1px dashed var(--border);
+			}
+			.more-title {
+				font-size: 1.05rem;
+				letter-spacing: 0.08em;
+				margin-bottom: 1.3em;
+			}
+			.more-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+				gap: 1.2em;
+			}
+			.more-all {
+				margin-top: 1.6em;
+			}
 			.last-updated-on {
 				font-style: italic;
 				color: var(--text-faint);
@@ -135,6 +184,15 @@ const jsonLd = {
 				</div>
 				<div class="prose">
 					<div class="title">
+						{
+							category && (
+								<p class="crumbs">
+									<a href="/blog/">blog_index</a>
+									<span class="sep" aria-hidden="true">//</span>
+									<a href={`/blog/category/${category}/`}>{category}</a>
+								</p>
+							)
+						}
 						<h1>{title}</h1>
 					</div>
 					<div class="meta-bar">
@@ -180,6 +238,28 @@ const jsonLd = {
 					}
 				</div>
 			</article>
+
+			{
+				category && siblings && siblings.length > 0 && (
+					<section class="more">
+						<h2 class="more-title">MORE_IN://{category}</h2>
+						<div class="more-grid">
+							{siblings.map((s) => (
+								<PostCard
+									title={s.title}
+									description={s.description}
+									pubDate={s.pubDate}
+									category={s.category}
+									url={s.url}
+								/>
+							))}
+						</div>
+						<p class="more-all">
+							<a href={`/blog/category/${category}/`}>all_{category} &raquo;</a>
+						</p>
+					</section>
+				)
+			}
 		</main>
 		<Footer />
 	</body>
