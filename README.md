@@ -1,62 +1,49 @@
-# Astro Starter Kit: Blog
+# richardchin.co.uk — the Computational Sandbox
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/astro-blog-starter-template)
+Personal blog of **Richard Chin**: essays and interactive simulations on
+history, science, geopolitics and technology.
 
-![Astro Template Preview](https://github.com/withastro/astro/assets/2244813/ff10799f-a816-4703-b967-c78997e8323d)
+**Live site:** <https://richardchin.co.uk> (also <https://www.richardchin.co.uk>)
+**Stack:** Astro 5 (fully static output) · Svelte 5 islands · Pagefind search ·
+self-hosted JetBrains Mono · Cloudflare Pages
 
-<!-- dash-content-start -->
+## Documentation
 
-Create a blog with Astro and deploy it on Cloudflare Workers as a [static website](https://developers.cloudflare.com/workers/static-assets/).
+| Document | Audience |
+|---|---|
+| [docs/QUICKSTART.md](docs/QUICKSTART.md) | Everyone — run it on Linux in 5 commands; readers' starter steps |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Readers — features, simulations, narration, FAQ |
+| [docs/TECHNICAL.md](docs/TECHNICAL.md) | Developers & operators — architecture, audit, troubleshooting, how to extend |
 
-Features:
+## What's inside
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and OpenGraph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+- **Essays** in five categories: history, science, simulations, current
+  affairs, tech — Markdown/MDX in `src/content/blog/`
+- **Three embedded simulations** (plain HTML/CSS/JS, hosted under
+  `public/simulations/`): an interactive *C. elegans* explorer with
+  pre-rendered voice narration, a human body systems simulator, and a
+  Keplerian planetary orrery
+- **Search** — Pagefind full-text index built at deploy time, HUD-styled
+  overlay (press `/`), filterable by category and tag
+- **Discovery** — category and tag pages, "more in category" sibling cards,
+  build-time related-post recommendations
+- **RSS** (`/rss.xml`), sitemap, robots.txt, JSON-LD article metadata
 
-<!-- dash-content-end -->
-
-## Getting Started
-
-Outside of this repo, you can start a new project with this template using [C3](https://developers.cloudflare.com/pages/get-started/c3/) (the `create-cloudflare` CLI):
+## Quick commands
 
 ```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/astro-blog-starter-template
+npm install          # dependencies (Node 22 — see .node-version)
+npm run dev          # dev server at localhost:4321 (no search overlay — dev only)
+npm run build        # astro build + pagefind index → dist/
+npm run preview      # serve dist/ locally (search works here)
 ```
 
-A live public deployment of this template is available at [https://astro-blog-starter-template.templates.workers.dev](https://astro-blog-starter-template.templates.workers.dev)
-
-## 🚀 Project Structure
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                           | Action                                           |
-| :-------------------------------- | :----------------------------------------------- |
-| `npm install`                     | Installs dependencies                            |
-| `npm run dev`                     | Starts local dev server at `localhost:4321`      |
-| `npm run build`                   | Build your production site to `./dist/`          |
-| `npm run preview`                 | Preview your build locally, before deploying     |
-| `npm run astro ...`               | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help`         | Get help using the Astro CLI                     |
-| `npm run build && npm run deploy` | Deploy your production site to Cloudflare        |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Deploying is push-based: `git push origin main` triggers the Cloudflare Pages
+build (same `npm run build`, output `dist/`). See
+[docs/TECHNICAL.md § Deployment](docs/TECHNICAL.md#deployment) for details.
 
 ## Credit
 
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+Original template: [Astro's blog starter](https://github.com/withastro/astro) /
+Cloudflare Workers variant, based on [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+The three simulations are original works; see each app's in-page notes.
