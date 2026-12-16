@@ -24,10 +24,13 @@
   },
   "scripts": {
     "astro": "astro",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "check": "astro build && tsc",
     "dev": "astro dev",
     "preview": "astro preview"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "pagefind": "^1.6.0"
+  }
 }

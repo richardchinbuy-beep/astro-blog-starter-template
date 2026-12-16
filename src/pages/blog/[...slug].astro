@@ -2,31 +2,58 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import { render } from 'astro:content';
+import { getRelated, type RelatedInput } from '../../lib/related';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+
+	return posts.map((post) => {
+		// sibling posts in the same category — the way back up a level
+		const siblings = posts
+			.filter(
+				(p) => p.id !== post.id && p.data.category === post.data.category,
+			)
+			.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+			.slice(0, 3);
+
+		const toCard = (p: CollectionEntry<'blog'>) => ({
+			title: p.data.title,
+			description: p.data.description,
+			pubDate: p.data.pubDate,
+			category: p.data.category,
+			url: `/blog/${p.id}/`,
+		});
+
+		// cross-category recommendations, excluding what MORE_IN already shows
+		const inputs: RelatedInput[] = posts.map((p) => ({
+			id: p.id,
+			title: p.data.title,
+			description: p.data.description,
+			category: p.data.category,
+			tags: p.data.tags,
+			pubDate: p.data.pubDate,
+			body: p.body,
+		}));
+		const current = inputs.find((p) => p.id === post.id)!;
+		const related = getRelated(current, inputs, {
+			excludeIds: siblings.map((s) => s.id),
+		}).map((p) => ({
+			title: p.title,
+			description: p.description,
+			category: p.category,
+			pubDate: p.pubDate,
+			url: `/blog/${p.id}/`,
+		}));
+
+		return {
+			params: { slug: post.id },
+			props: { post, siblings: siblings.map(toCard), related },
+		};
+	});
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
+const { post, siblings, related } = Astro.props;
 const { Content } = await render(post);
-
-// sibling posts in the same category — the way back up a level
-const siblings = (await getCollection('blog'))
-	.filter((p) => p.id !== post.id && p.data.category === post.data.category)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 3)
-	.map((p) => ({
-		title: p.data.title,
-		description: p.data.description,
-		pubDate: p.data.pubDate,
-		category: p.data.category,
-		url: `/blog/${p.id}/`,
-	}));
 
 // rough reading-time estimate for the HUD meta bar
 const words = post.body?.trim().split(/\s+/).length ?? 0;
@@ -34,6 +61,11 @@ const minutes = Math.max(1, Math.round(words / 220));
 const readingTime = `~${minutes} min`;
 ---
 
-<BlogPost {...post.data} readingTime={readingTime} siblings={siblings}>
+<BlogPost
+	{...post.data}
+	readingTime={readingTime}
+	siblings={siblings}
+	related={related}
+>
 	<Content />
 </BlogPost>

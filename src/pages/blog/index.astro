@@ -19,6 +19,8 @@ const filterPosts = posts.map((post) => ({
 	category: post.data.category,
 	url: `/blog/${post.id}/`,
 }));
+
+const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
 
 <!doctype html>
@@ -42,6 +44,12 @@ const filterPosts = posts.map((post) => ({
 							<CategoryChip slug={cat.slug} linked />
 						))
 					}
+				</div>
+				<div class="tag-strip">
+					<span class="hud-label">TAGS://</span>
+					{allTags.map((tag) => (
+						<a class="tag-chip" href={`/blog/tag/${tag}/`}>#{tag}</a>
+					))}
 				</div>
 			</section>
 
@@ -70,5 +78,30 @@ const filterPosts = posts.map((post) => ({
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6em;
+	}
+	.tag-strip {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.6em;
+		margin-top: 1.2em;
+	}
+	.tag-chip {
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
+		color: var(--text-dim);
+		background: var(--bg-raised);
+		border: 1px solid var(--border);
+		border-radius: 3px;
+		padding: 0.15em 0.6em;
+		text-decoration: none;
+		transition:
+			color 0.2s ease,
+			border-color 0.2s ease;
+	}
+	.tag-chip:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+		text-shadow: none;
 	}
 </style>

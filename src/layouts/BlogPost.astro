@@ -19,6 +19,7 @@ interface SiblingPost {
 type Props = Partial<CollectionEntry<'blog'>['data']> & {
 	readingTime?: string;
 	siblings?: SiblingPost[];
+	related?: SiblingPost[];
 };
 
 const {
@@ -31,6 +32,7 @@ const {
 	tags,
 	readingTime,
 	siblings,
+	related,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -167,10 +169,19 @@ const jsonLd = {
 				border: 1px solid var(--border);
 				border-radius: 3px;
 				padding: 0.15em 0.6em;
+				text-decoration: none;
+				transition:
+					color 0.2s ease,
+					border-color 0.2s ease;
 			}
-			.tag::before {
+			a.tag::before {
 				content: '#';
 				color: var(--accent);
+			}
+			a.tag:hover {
+				color: var(--accent);
+				border-color: var(--accent);
+				text-shadow: none;
 			}
 		</style>
 	</head>
@@ -198,7 +209,7 @@ const jsonLd = {
 					<div class="meta-bar">
 						{
 							category && (
-								<span class="meta-item">
+								<span class="meta-item" data-pagefind-filter="category" data-pagefind-meta="category">
 									<CategoryChip slug={category} />
 								</span>
 							)
@@ -231,7 +242,7 @@ const jsonLd = {
 						tags && tags.length > 0 && (
 							<div class="tags">
 								{tags.map((tag) => (
-									<span class="tag">{tag}</span>
+									<a class="tag" data-pagefind-filter="tag" href={`/blog/tag/${tag}/`}>{tag}</a>
 								))}
 							</div>
 						)
@@ -257,6 +268,25 @@ const jsonLd = {
 						<p class="more-all">
 							<a href={`/blog/category/${category}/`}>all_{category} &raquo;</a>
 						</p>
+					</section>
+				)
+			}
+
+			{
+				related && related.length >= 2 && (
+					<section class="more">
+						<h2 class="more-title">YOU_MAY_ALSO_LIKE://</h2>
+						<div class="more-grid">
+							{related.map((r) => (
+								<PostCard
+									title={r.title}
+									description={r.description}
+									pubDate={r.pubDate}
+									category={r.category}
+									url={r.url}
+								/>
+							))}
+						</div>
 					</section>
 				)
 			}
