@@ -3,6 +3,8 @@ title: "Your Brain's Negativity Bias"
 description: "The human brain gives greater weight to the negative than the positive"
 pubDate: "Jul 22 2025"
 heroImage: "/blog-placeholder-2.jpg"
+category: science
+tags: ["psychology", "cognition"]
 ---
 Your Brain Has a Bug, and It's Making You Miserable
 Let's be honest. You could get a hundred glowing compliments on a project, but the one piece of negative feedback is the one that will keep you up at night. You can have the perfect vacation, but the one stressful memory of a delayed flight is the story you tell most vividly.

@@ -2,44 +2,187 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import PostCard from '../components/PostCard.astro';
+import HeroSim from '../components/sim/HeroSim.svelte';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { CATEGORIES } from '../data/categories';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const latest = posts.slice(0, 3);
+
+const countByCategory = (slug: string) =>
+	posts.filter((p) => p.data.category === slug).length;
+
+const buildStamp = new Date().toISOString().slice(0, 10);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`${SITE_TITLE} — Computational Sandbox`} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the website of Richard Chin
-			</p>
-			<p>
-				
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<section class="hero">
+				<p class="hud-label boot">
+					BOOT_SEQUENCE OK // SIMULATION v2.4 // EMERGENT_COMPLEXITY
+				</p>
+				<h1>{SITE_TITLE}</h1>
+				<p class="subtitle">{SITE_DESCRIPTION}</p>
+				<HeroSim client:load />
+			</section>
+
+			<section class="stats" aria-hidden="true">
+				<span>ENTRIES: {String(posts.length).padStart(2, '0')}</span>
+				<span>CATEGORIES: {CATEGORIES.length}</span>
+				<span>BUILD: {buildStamp}</span>
+				<span class="ok">STATUS: <em>STATIC</em></span>
+			</section>
+
+			<section class="latest">
+				<h2 class="section-title">LATEST_ENTRIES <span class="hud-label">// most recent runs</span></h2>
+				<div class="grid">
+					{latest.map((post) => (
+						<PostCard
+							title={post.data.title}
+							description={post.data.description}
+							pubDate={post.data.pubDate}
+							category={post.data.category}
+							url={`/blog/${post.id}/`}
+						/>
+					))}
+				</div>
+				<p class="all-link"><a href="/blog/">view_all_entries &raquo;</a></p>
+			</section>
+
+			<section class="directory">
+				<h2 class="section-title">INDEX://CATEGORIES</h2>
+				<div class="cat-grid">
+					{
+						CATEGORIES.map((cat) => (
+							<a class="panel cat-card" href={`/blog/category/${cat.slug}/`} style={`--c: var(${cat.colorVar})`}>
+								<span class="hud-label">PATH: /blog/category/{cat.slug}/</span>
+								<span class="glyph" aria-hidden="true">{cat.glyph}</span>
+								<span class="cat-name">{cat.label}</span>
+								<span class="cat-desc">{cat.description}</span>
+								<span class="hud-label count">[{countByCategory(cat.slug)} ENTRIES]</span>
+							</a>
+						))
+					}
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.hero {
+		padding-top: 1.5em;
+		margin-bottom: 3em;
+	}
+	.boot {
+		margin-bottom: 1.2em;
+		color: var(--cat-science);
+	}
+	h1 {
+		margin: 0 0 0.4em;
+		font-size: clamp(2.2rem, 6vw, 3.4rem);
+		text-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+	}
+	.subtitle {
+		color: var(--text-dim);
+		max-width: 640px;
+		margin-bottom: 2.2em;
+	}
+
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6em 2.2em;
+		font-size: 0.72rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text-faint);
+		border-top: 1px dashed var(--border);
+		border-bottom: 1px dashed var(--border);
+		padding: 0.9em 0;
+		margin: 2.5em 0 3em;
+	}
+	.stats .ok em {
+		color: var(--cat-science);
+		font-style: normal;
+		text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+	}
+
+	.section-title {
+		display: flex;
+		align-items: baseline;
+		gap: 1em;
+		margin-bottom: 1.3em;
+		font-size: 1.05rem;
+		letter-spacing: 0.08em;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 1.2em;
+	}
+	.all-link {
+		margin-top: 1.6em;
+	}
+
+	.latest {
+		margin-bottom: 3.5em;
+	}
+
+	.cat-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 1.2em;
+	}
+	.cat-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5em;
+		padding: 1.3em 1.4em;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.cat-card:hover {
+		text-decoration: none;
+		border-color: color-mix(in srgb, var(--c) 55%, transparent);
+	}
+	.cat-card .path,
+	.cat-card :global(.hud-label) {
+		font-size: 0.66rem;
+	}
+	.glyph {
+		font-size: 1.7rem;
+		color: var(--c);
+		text-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent);
+	}
+	.cat-name {
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.cat-card:hover .cat-name {
+		color: var(--c);
+		text-shadow: 0 0 12px color-mix(in srgb, var(--c) 50%, transparent);
+	}
+	.cat-desc {
+		color: var(--text-dim);
+		font-size: 0.82rem;
+		line-height: 1.6;
+		flex-grow: 1;
+	}
+	.count {
+		color: var(--c);
+	}
+</style>

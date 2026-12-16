@@ -1,30 +1,34 @@
 ---
 import Layout from '../layouts/BlogPost.astro';
+import { SITE_AUTHOR } from '../consts';
+import { CATEGORIES } from '../data/categories';
 ---
 
 <Layout
 	title="About Me"
-	description="Lorem ipsum dolor sit amet"
+	description={`Who is ${SITE_AUTHOR} — the person behind the essays and simulations on this site.`}
 	pubDate={new Date('August 08 2021')}
 	heroImage="/blog-placeholder-about.jpg"
 >
 	<p>
-		InterestsL
+		I'm {SITE_AUTHOR}. This site is my computational sandbox — a place where I think out loud
+		about complex systems, past and present, and occasionally let you run them yourself.
+	</p>
+
+	<p>The writing here orbits a few recurring interests:</p>
+
+	<ul>
+		{CATEGORIES.map((cat) => <li><strong>{cat.label}</strong> — {cat.description}</li>)}
+	</ul>
+
+	<p>
+		Everything on this site is fully static — every page is prebuilt HTML, and the
+		interactive simulations are small client-side components that run entirely in your
+		browser. No trackers, no server, no telemetry.
 	</p>
 
 	<p>
-		
-	</p>
-
-	<p>
-		
-	</p>
-
-	<p>
-		
-	</p>
-
-	<p>
-		
+		You can subscribe to everything I publish via the
+		<a href="/rss.xml">RSS feed</a>.
 	</p>
 </Layout>

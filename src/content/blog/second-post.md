@@ -3,6 +3,8 @@ title: "How Bernard Gave the West Its Smile"
 description: "Bernard of Clairvaux was the architect of a kinder, gentler Christianity - the the bloody second crusade"
 pubDate: "Aug 15 2025"
 heroImage: "/blog-placeholder-4.jpg"
+category: history
+tags: ["medieval", "religion", "crusades"]
 ---
 Have you ever looked at the serene, smiling face of a stone angel on a Gothic cathedral and felt a sense of peace? That gentle smile, carved in the 13th century, was a revolution. It was the face of a new kind of Christianity—one that was personal, emotional, and focused on a loving, approachable God. Yet, the very same historical moment that produced this beautiful, benevolent art also perfected the brutal logic of the crusade and created the Medieval Inquisition to hunt down and burn heretics.
 

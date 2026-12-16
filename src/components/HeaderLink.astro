@@ -16,9 +16,20 @@ const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
 	a {
 		display: inline-block;
 		text-decoration: none;
+		color: var(--text-dim);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		padding: 0.4em 0.2em;
+		transition: color 0.2s ease;
+	}
+	a:hover {
+		color: var(--text);
+		text-decoration: none;
+		text-shadow: none;
 	}
 	a.active {
-		font-weight: bolder;
-		text-decoration: underline;
+		color: var(--accent);
+		text-shadow: var(--glow);
 	}
 </style>

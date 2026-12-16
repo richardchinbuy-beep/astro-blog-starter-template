@@ -3,6 +3,8 @@ title: "The Fritz Haber Paradox"
 description: "The War Criminal Genius Who Saved Millions"
 pubDate: "Jul 08 2022"
 heroImage: "/blog-placeholder-3.jpg"
+category: history
+tags: ["ethics", "chemistry", "wwi"]
 ---
 Of all the names etched into the annals of science, few carry the same chilling paradox as Fritz Haber. His story is not a simple tale of discovery, but a profound and disturbing tragedy of genius and monstrosity, creation and destruction, all embodied in a single, complex man. He is the Nobel laureate who discovered how to pull “bread from the air,” a breakthrough credited with sustaining billions of lives. He is also the war criminal who pioneered chemical warfare, personally overseeing the agonizing deaths of soldiers in the trenches of World War I.
 

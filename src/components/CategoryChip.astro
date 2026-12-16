@@ -1,0 +1,67 @@
+---
+import { getCategory } from '../data/categories';
+
+interface Props {
+	slug: string;
+	linked?: boolean;
+}
+
+const { slug, linked = false } = Astro.props;
+const cat = getCategory(slug);
+
+if (!cat) {
+	throw new Error(`Unknown category: ${slug}`);
+}
+---
+
+{
+	linked ? (
+		<a
+			class="chip"
+			href={`/blog/category/${cat.slug}/`}
+			style={`--chip: var(${cat.colorVar})`}
+		>
+			<span class="glyph" aria-hidden="true">
+				{cat.glyph}
+			</span>
+			{cat.label}
+		</a>
+	) : (
+		<span class="chip" style={`--chip: var(${cat.colorVar})`}>
+			<span class="glyph" aria-hidden="true">
+				{cat.glyph}
+			</span>
+			{cat.label}
+		</span>
+	)
+}
+
+<style>
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		color: var(--chip);
+		background: color-mix(in srgb, var(--chip) 9%, transparent);
+		border: 1px solid color-mix(in srgb, var(--chip) 40%, transparent);
+		border-radius: 3px;
+		padding: 0.15em 0.6em;
+		line-height: 1.6;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			background 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+	a.chip:hover {
+		background: color-mix(in srgb, var(--chip) 18%, transparent);
+		box-shadow: 0 0 10px color-mix(in srgb, var(--chip) 30%, transparent);
+		text-decoration: none;
+	}
+	.glyph {
+		font-size: 0.9em;
+	}
+</style>

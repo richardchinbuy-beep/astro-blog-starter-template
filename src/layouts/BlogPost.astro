@@ -4,52 +4,124 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import CategoryChip from '../components/CategoryChip.astro';
+import { SITE_AUTHOR, SITE_URL } from '../consts';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = Partial<CollectionEntry<'blog'>['data']> & {
+	readingTime?: string;
+};
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	category,
+	tags,
+	readingTime,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Article',
+	headline: title,
+	description,
+	image: heroImage ? new URL(heroImage, SITE_URL).toString() : undefined,
+	datePublished: pubDate?.toISOString(),
+	dateModified: (updatedDate ?? pubDate)?.toISOString(),
+	author: { '@type': 'Person', name: SITE_AUTHOR },
+	mainEntityOfPage: canonicalURL.toString(),
+	keywords: tags?.join(', '),
+};
 ---
 
 <html lang="en">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title ?? SITE_AUTHOR} description={description ?? ''} />
+		<script
+			type="application/ld+json"
+			set:html={JSON.stringify(jsonLd)}
+		/>
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
 			.hero-image {
 				width: 100%;
+				margin-bottom: 2em;
 			}
 			.hero-image img {
 				display: block;
 				margin: 0 auto;
-				border-radius: 12px;
+				border: 1px solid var(--border);
+				border-radius: 6px;
 				box-shadow: var(--box-shadow);
 			}
 			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
+				width: 760px;
+				max-width: 100%;
 				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
+				padding: 0 1em;
+			}
+			.meta-bar {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.8em 1.6em;
+				padding: 0.8em 0;
+				border-top: 1px solid var(--border);
+				border-bottom: 1px solid var(--border);
+				margin-bottom: 1.6em;
+			}
+			.meta-item {
+				display: flex;
+				align-items: baseline;
+				gap: 0.5em;
+				font-size: 0.75rem;
+				letter-spacing: 0.06em;
+			}
+			.meta-item .key {
+				color: var(--text-faint);
+				text-transform: uppercase;
+				font-size: 0.68rem;
+				letter-spacing: 0.14em;
+			}
+			.meta-item :global(time) {
+				color: var(--text-dim);
 			}
 			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
+				margin-bottom: 1.2em;
+				padding: 1.2em 0 1em;
 				text-align: center;
-				line-height: 1;
+				line-height: 1.3;
 			}
 			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
+				margin: 0;
 			}
 			.last-updated-on {
 				font-style: italic;
+				color: var(--text-faint);
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+				justify-content: center;
+				margin-top: 1.5em;
+				padding-top: 1.5em;
+				border-top: 1px dashed var(--border);
+			}
+			.tag {
+				font-size: 0.72rem;
+				color: var(--text-dim);
+				background: var(--bg-raised);
+				border: 1px solid var(--border);
+				border-radius: 3px;
+				padding: 0.15em 0.6em;
+			}
+			.tag::before {
+				content: '#';
+				color: var(--accent);
 			}
 		</style>
 	</head>
@@ -59,24 +131,53 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<main>
 			<article>
 				<div class="hero-image">
-					{heroImage && <img width={1020} height={510} src={heroImage} alt="" />}
+					{heroImage && <img width={1020} height={510} src={heroImage} alt="" loading="eager" />}
 				</div>
 				<div class="prose">
 					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{
-								updatedDate && (
-									<div class="last-updated-on">
-										Last updated on <FormattedDate date={updatedDate} />
-									</div>
-								)
-							}
-						</div>
 						<h1>{title}</h1>
-						<hr />
+					</div>
+					<div class="meta-bar">
+						{
+							category && (
+								<span class="meta-item">
+									<CategoryChip slug={category} />
+								</span>
+							)
+						}
+						{
+							pubDate && (
+								<span class="meta-item">
+									<span class="key">pub_date:</span>
+									<FormattedDate date={pubDate} />
+								</span>
+							)
+						}
+						{
+							updatedDate && (
+								<span class="meta-item">
+									<span class="key">updated:</span>
+									<span class="last-updated-on"><FormattedDate date={updatedDate} /></span>
+								</span>
+							)
+						}
+						{readingTime && (
+							<span class="meta-item">
+								<span class="key">read_time:</span>
+								<span class="last-updated-on">{readingTime}</span>
+							</span>
+						)}
 					</div>
 					<slot />
+					{
+						tags && tags.length > 0 && (
+							<div class="tags">
+								{tags.map((tag) => (
+									<span class="tag">{tag}</span>
+								))}
+							</div>
+						)
+					}
 				</div>
 			</article>
 		</main>

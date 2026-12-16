@@ -1,54 +1,106 @@
 /*
-  The CSS in this style tag is based off of Bear Blog's default CSS.
-  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
-  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
- */
+  COMPUTATIONAL SANDBOX — design system
+  Palette from mood board 03: obsidian base, neon simulation blue,
+  matrix green, electric violet, amber vector.
+  Typography: JetBrains Mono (self-hosted, see BaseHead preloads).
+*/
 
-:root {
-  --accent: #2337ff;
-  --accent-dark: #000d8a;
-  --black: 15, 18, 25;
-  --gray: 96, 115, 159;
-  --gray-light: 229, 233, 240;
-  --gray-dark: 34, 41, 57;
-  --gray-gradient: rgba(var(--gray-light), 50%), #fff;
-  --box-shadow:
-    0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-    0 16px 32px rgba(var(--gray), 33%);
-}
+/* ---------- Fonts ---------- */
 @font-face {
-  font-family: "Atkinson";
-  src: url("/fonts/atkinson-regular.woff") format("woff");
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Atkinson";
-  src: url("/fonts/atkinson-bold.woff") format("woff");
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
+
+/* ---------- Tokens ---------- */
+:root {
+  /* base surfaces */
+  --bg: #09090b; /* Obsidian Base */
+  --bg-raised: #0e0e13;
+  --panel: #0c0c11;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* text */
+  --text: #e4e4e7;
+  --text-dim: #a1a1aa;
+  --text-faint: #62626d;
+
+  /* category / accent colors */
+  --cat-history: #f59e0b; /* Amber Vector */
+  --cat-science: #22c55e; /* Matrix Green */
+  --cat-simulations: #3b82f6; /* Neon Simulation */
+  --cat-current-affairs: #8b5cf6; /* Electric Violet */
+  --cat-tech: #22d3ee; /* cyan extension of the neon family */
+  --accent: var(--cat-simulations);
+
+  /* effects */
+  --glow: 0 0 12px rgba(59, 130, 246, 0.35);
+  --box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-color: #303038 var(--bg);
+}
+
 body {
-  font-family: "Atkinson", sans-serif;
+  font-family: var(--font-mono);
   margin: 0;
   padding: 0;
   text-align: left;
-  background: linear-gradient(var(--gray-gradient)) no-repeat;
-  background-size: 100% 600px;
+  background-color: var(--bg);
+  /* faint blueprint grid + horizon glow, like the mood board backdrop */
+  background-image:
+    radial-gradient(
+      ellipse 80% 50% at 50% -10%,
+      rgba(59, 130, 246, 0.09),
+      transparent
+    ),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    100% 480px,
+    32px 32px,
+    32px 32px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.75;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  color: rgb(var(--gray-dark));
-  font-size: 20px;
-  line-height: 1.7;
 }
+
 main {
-  width: 720px;
-  max-width: calc(100% - 2em);
+  width: 100%;
+  max-width: 1080px;
   margin: auto;
-  padding: 3em 1em;
+  padding: 2.5em 1.5em 4em;
 }
+
 h1,
 h2,
 h3,
@@ -56,84 +108,227 @@ h4,
 h5,
 h6 {
   margin: 0 0 0.5rem 0;
-  color: rgb(var(--black));
-  line-height: 1.2;
+  color: var(--text);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
 }
 h1 {
-  font-size: 3.052em;
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
 }
 h2 {
-  font-size: 2.441em;
+  font-size: 1.45rem;
 }
 h3 {
-  font-size: 1.953em;
+  font-size: 1.2rem;
 }
 h4 {
-  font-size: 1.563em;
+  font-size: 1.05rem;
 }
-h5 {
-  font-size: 1.25em;
+h5,
+h6 {
+  font-size: 0.95rem;
 }
+
 strong,
 b {
   font-weight: 700;
+  color: var(--text);
 }
+
 a {
   color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
 }
 a:hover {
   color: var(--accent);
+  text-decoration: underline;
+  text-shadow: var(--glow);
 }
+
 p {
   margin-bottom: 1em;
 }
-.prose p {
-  margin-bottom: 2em;
-}
-textarea {
-  width: 100%;
-  font-size: 16px;
-}
-input {
-  font-size: 16px;
-}
-table {
-  width: 100%;
-}
+
 img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 4px;
 }
-code {
-  padding: 2px 5px;
-  background-color: rgb(var(--gray-light));
-  border-radius: 2px;
-}
-pre {
-  padding: 1.5em;
-  border-radius: 8px;
-}
-pre > code {
-  all: unset;
-}
-blockquote {
-  border-left: 4px solid var(--accent);
-  padding: 0 0 0 20px;
-  margin: 0px;
-  font-size: 1.333em;
-}
+
 hr {
   border: none;
-  border-top: 1px solid rgb(var(--gray-light));
+  border-top: 1px dashed var(--border-strong);
+  margin: 2em 0;
 }
-@media (max-width: 720px) {
-  body {
-    font-size: 18px;
-  }
-  main {
-    padding: 1em;
-  }
+
+::selection {
+  background: rgba(59, 130, 246, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Code ---------- */
+code {
+  padding: 1px 5px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  border-radius: 3px;
+  font-size: 0.85em;
+  color: #7dd3fc;
+}
+
+pre {
+  padding: 1.25em 1.5em;
+  border-radius: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+}
+
+pre > code {
+  all: unset;
+  display: block;
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+
+/* ---------- HUD utilities ---------- */
+
+/* uppercase micro-label, e.g. "SYS://BLOG_INDEX" */
+.hud-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+}
+
+/* bordered panel with corner ticks */
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.panel:hover {
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow:
+    var(--glow),
+    var(--box-shadow);
+}
+
+/* faint CRT scanlines overlay */
+.scanlines {
+  position: relative;
+}
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  border-radius: inherit;
+}
+
+/* ---------- Prose (article body) ---------- */
+.prose {
+  color: var(--text);
+  font-size: 1rem;
+}
+.prose p {
+  margin-bottom: 1.4em;
+  line-height: 1.85;
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-top: 2.2em;
+  margin-bottom: 0.8em;
+  padding-top: 0.4em;
+}
+.prose h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35em;
+}
+.prose h2::before,
+.prose h3::before {
+  content: "» ";
+  color: var(--accent);
+}
+.prose blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.2em 0 0.2em 1.2em;
+  margin: 1.5em 0;
+  color: var(--text-dim);
+  font-style: italic;
+}
+.prose blockquote em {
+  color: var(--text);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.6em;
+  margin-bottom: 1.4em;
+}
+.prose li {
+  margin-bottom: 0.4em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+  font-size: 0.9em;
+}
+.prose th {
+  text-align: left;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75em;
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.6em 0.8em;
+}
+.prose td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6em 0.8em;
+}
+.prose img {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.prose > pre {
+  margin: 1.8em 0;
+}
+
+/* ---------- Misc ---------- */
+textarea {
+  width: 100%;
+  font-size: 16px;
+  font-family: var(--font-mono);
+}
+input {
+  font-size: 16px;
+  font-family: var(--font-mono);
 }
 
 .sr-only {
@@ -144,12 +339,31 @@ hr {
   height: 1px;
   width: 1px;
   overflow: hidden;
-  /* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
   clip: rect(1px 1px 1px 1px);
-  /* maybe deprecated but we need to support legacy browsers */
   clip: rect(1px, 1px, 1px, 1px);
-  /* modern browsers, clip-path works inwards from each corner */
   clip-path: inset(50%);
-  /* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
   white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 15px;
+    background-size:
+      100% 320px,
+      24px 24px,
+      24px 24px;
+  }
+  main {
+    padding: 1.5em 1em 3em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

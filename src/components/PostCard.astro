@@ -1,0 +1,107 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import CategoryChip from './CategoryChip.astro';
+
+interface PostLike {
+	title: string;
+	description: string;
+	pubDate: Date;
+	category: string;
+	url: string;
+}
+
+interface Props extends PostLike {}
+
+const { title, description, pubDate, category, url } = Astro.props;
+---
+
+<article class="panel card">
+	<a href={url} class="card-link">
+		<span class="corner tl" aria-hidden="true"></span>
+		<span class="corner br" aria-hidden="true"></span>
+		<div class="meta">
+			<CategoryChip slug={category} />
+			<span class="hud-label date">
+				<FormattedDate date={pubDate} />
+			</span>
+		</div>
+		<h3 class="title">{title}</h3>
+		<p class="description">{description}</p>
+		<span class="read hud-label">read_entry &raquo;</span>
+	</a>
+</article>
+
+<style>
+	.card-link {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6em;
+		height: 100%;
+		padding: 1.3em 1.4em;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.card-link:hover {
+		text-decoration: none;
+		text-shadow: none;
+	}
+	.meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1em;
+	}
+	.date {
+		font-size: 0.72rem;
+	}
+	.title {
+		margin: 0;
+		font-size: 1.05rem;
+		line-height: 1.45;
+		transition: color 0.2s ease;
+	}
+	.card-link:hover .title {
+		color: var(--accent);
+		text-shadow: var(--glow);
+	}
+	.description {
+		margin: 0;
+		color: var(--text-dim);
+		font-size: 0.85rem;
+		line-height: 1.65;
+		flex-grow: 1;
+	}
+	.read {
+		color: var(--text-faint);
+		transition: color 0.2s ease;
+	}
+	.card-link:hover .read {
+		color: var(--accent);
+	}
+
+	/* corner ticks */
+	.corner {
+		position: absolute;
+		width: 10px;
+		height: 10px;
+		border-color: var(--text-faint);
+		border-style: solid;
+		border-width: 0;
+		transition: border-color 0.2s ease;
+	}
+	.tl {
+		top: 5px;
+		left: 5px;
+		border-top-width: 1px;
+		border-left-width: 1px;
+	}
+	.br {
+		bottom: 5px;
+		right: 5px;
+		border-bottom-width: 1px;
+		border-right-width: 1px;
+	}
+	.card:hover .corner {
+		border-color: var(--accent);
+	}
+</style>
