@@ -12,7 +12,7 @@ const OUT = path.join(DIR, 'inline.css');
 
 // These components are created at document.body level (app.js prepends the header, drawer.js
 // appends the dialog), outside the .mx-root wrapper — their rules must stay unscoped.
-const BODY_LEVEL = /^(\.header|\.progress|\.brand|\.drawer|\.ref)\b/;
+const BODY_LEVEL = /^(\.header|\.progress|\.brand|\.drawer|\.ref|body\.has-modal)\b/;
 
 const scopeSelectorList = (sel) =>
 	sel

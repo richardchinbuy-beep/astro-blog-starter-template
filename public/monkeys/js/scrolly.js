@@ -1,4 +1,4 @@
-/* Layer C: scrollytelling engine. Watches text steps and tells the sticky visual which state to show. */
+/* Layer C: figure panels. Each figure opens in a dialog from its section; the arrows walk its steps. */
 window.MX = window.MX || {};
 (function (MX) {
   'use strict';
@@ -10,76 +10,43 @@ window.MX = window.MX || {};
     <button class="vnav__btn" type="button" data-dir="1" aria-label="${MX.ui.nextStep}">${CHEV(1)}</button>
   </div>`;
 
-  // Visual panel shell: title bar, body and footer with step navigation.
   MX.shell = (o) => `<div class="visual${o.className ? ' ' + o.className : ''}" data-visual="${o.name || ''}">
     <div class="visual__header"><div><h3 class="visual__title">${o.title}</h3>${o.sub ? `<p class="visual__sub">${o.sub}</p>` : ''}</div>${o.tools || ''}</div>
     <div class="visual__body">${o.body}</div>
     <div class="visual__foot">${o.footLeft || '<span></span>'}${o.steps ? MX.stepNav(o.steps) : ''}</div>
   </div>`;
 
-  MX.initScrolly = function (section, api) {
+  // Wires a section's figure dialog: activate(i) shows the i-th step's state in the panel, the arrows walk
+  // through them and the bar under the dialog's edge names the step being shown.
+  MX.initFigure = function (section, api) {
     const steps = MX.$$('.step', section);
-    const visualWrap = MX.$('.scrolly__visual', section);
-    if (!steps.length || !visualWrap) return null;
-    let current = -1;
-    const nav = MX.$('.vnav', visualWrap);
+    const dialog = MX.$('.figuremodal', section);
+    if (!dialog || !steps.length) return null;
+    const stepLine = MX.$('.figuremodal__step', dialog);
+    const nav = MX.$('.vnav', dialog);
     const label = nav && MX.$('.vnav__label', nav);
     const prev = nav && MX.$('[data-dir="-1"]', nav);
     const next = nav && MX.$('[data-dir="1"]', nav);
-    const activate = (i, viaScroll) => {
+    let current = -1;
+    const activate = (i) => {
       i = MX.clamp(i, 0, steps.length - 1);
       if (i === current) return;
       current = i;
-      steps.forEach((s, j) => s.classList.toggle('is-active', j === i));
       let hint = {};
       try { hint = JSON.parse(steps[i].dataset.visual || '{}'); } catch (e) { hint = {}; }
       if (api && api.onStep) api.onStep(hint, i, steps.length);
-      const body = visualWrap.querySelector('.visual__body');
+      const title = steps[i].querySelector('.step__title');
+      if (stepLine) stepLine.textContent = `${String(i + 1).padStart(2, '0')} · ${title ? title.textContent : ''}`;
+      const body = dialog.querySelector('.visual__body');
       if (body && body.scrollHeight <= body.clientHeight + 2) body.scrollTop = 0;
       if (label) label.textContent = MX.ui.stepOf.replace('{i}', i + 1).replace('{n}', steps.length);
       if (prev) prev.disabled = i === 0;
       if (next) next.disabled = i === steps.length - 1;
-      void viaScroll;
     };
     if (prev) prev.addEventListener('click', () => activate(current - 1));
     if (next) next.addEventListener('click', () => activate(current + 1));
-
-    // The observer watches a band of the viewport; which step sits nearest its middle is the active one.
-    // A new band needs a new observer, so the window is watched for size changes.
-    let mid = () => window.innerHeight / 2, io = null, timer = 0;
-    const watch = () => {
-      if (io) io.disconnect();
-      const band = MX.activeBand(visualWrap), h = window.innerHeight;
-      mid = () => (band.top + band.bottom) / 2;
-      // The observer only reports the steps whose overlap with the band just changed, so the ones inside it are
-      // tracked here and the nearest to its middle is chosen from all of them, measured where they are now.
-      const inside = new Set();
-      io = new IntersectionObserver((entries) => {
-        for (const e of entries) { const i = +e.target.dataset.step; if (e.isIntersecting) inside.add(i); else inside.delete(i); }
-        if (!inside.size) return;
-        let best = -1, bestD = Infinity;
-        for (const i of inside) {
-          const r = steps[i].getBoundingClientRect();
-          const d = Math.abs((Math.max(r.top, band.top) + Math.min(r.bottom, band.bottom)) / 2 - mid());
-          if (d < bestD) { bestD = d; best = i; }
-        }
-        activate(best, true);
-      // a root margin shrinks the viewport when negative, so both edges of the band go in as negative values
-      }, { rootMargin: `-${Math.round(band.top)}px 0px -${Math.round(h - band.bottom)}px 0px`, threshold: [0, 0.25, 0.5, 1] });
-      steps.forEach((s) => io.observe(s));
-    };
-    window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(watch, 150); }, { passive: true });
-    watch();
-    activate(0, false);
+    activate(0);
     return { activate, get current() { return current; } };
-  };
-
-  // The band of the viewport in which a step counts as the one being read: the middle of the screen on
-  // every width. The figure is in normal flow (it scrolls away with the text), so nothing is pinned and
-  // no width needs a special band.
-  MX.activeBand = function () {
-    const h = window.innerHeight;
-    return { top: h * 0.38, bottom: h * 0.62 };
   };
 
   // Section observer for the navigation rail and progress bar.

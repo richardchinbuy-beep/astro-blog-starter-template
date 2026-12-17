@@ -217,10 +217,8 @@
 .mx-root .section--dark .cite a { color: var(--amber); }
 .mx-root .section--dark .gloss { border-color: var(--dark-text-3); }
 
-/* ---------- Scrollytelling ---------- */
-.mx-root .scrolly { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); align-items: start; }
-.mx-root .scrolly__visual { position: static; }
-.mx-root .scrolly__steps { display: grid; gap: var(--sp-6); padding-bottom: var(--sp-8); }
+/* ---------- Figure steps (in flow; the figure itself opens in a dialog) ---------- */
+.mx-root .steps { display: grid; gap: var(--sp-6); padding-bottom: var(--sp-8); }
 .mx-root .step { position: relative; padding: var(--sp-5) 0 var(--sp-5) var(--sp-5); border-left: 2px solid var(--line); transition: border-color var(--dur) var(--ease); }
 .mx-root .step::before { content: attr(data-num); position: absolute; left: -2px; top: var(--sp-5); transform: translateX(-50%); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); background: var(--paper); padding: 2px 0; transition: color var(--dur), background var(--dur); }
 .mx-root .step__title { font-size: clamp(1.25rem, 1.8vw, 1.55rem); margin-bottom: var(--sp-3); color: var(--ink-3); transition: color var(--dur) var(--ease); }
@@ -379,7 +377,7 @@
 .mx-root .morph__head svg { display: block; width: 100%; height: auto; }
 .mx-root .morph__guides { opacity: 0; transition: opacity var(--dur) var(--ease); }
 .mx-root .morph__guides.is-on { opacity: 1; }
-.mx-root .morph__guides line, .mx-root .morph__guides path { stroke: var(--clay); stroke-width: 1; fill: none; }
+.mx-root .morph__guides line, .mx-root .morph__guides path { stroke: var(--clay); stroke-width: 1.6; fill: none; }
 .mx-root .morph__guides .m-eye { stroke: var(--sky); }
 .mx-root .morph__guides .m-w { stroke: var(--forest-2); }
 .mx-root .morph__guides text { font-family: var(--font-mono); font-size: 7px; fill: var(--ink-2); stroke: none; }
@@ -680,10 +678,6 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .mx-root .scrolly { grid-template-columns: 1fr; }
-  .mx-root .scrolly__visual { position: static; padding: var(--sp-2) 0; }
-  .mx-root .section--dark .scrolly__visual { background: none; }
-  .mx-root .scrolly__steps { padding-top: var(--sp-4); }
   .mx-root .actions { grid-template-columns: 1fr; }
   .mx-root .quiz { grid-template-columns: 1fr; }
   .mx-root .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -875,9 +869,6 @@
 /* ---------- Mobile fixes ---------- */
 .mx-root, .mx-root { overflow-x: clip; }
 .mx-root .scale__sil { height: var(--row-h, 56px); }
-@media (max-width: 1024px) {
-  .mx-root .scrolly__visual { order: -1; }
-}
 @media (max-width: 720px) {
   .mx-root .scale__sil { height: auto; margin-top: 4px; }
   .mx-root .scale__fig { display: grid; justify-items: start; row-gap: 2px; }
@@ -900,8 +891,8 @@
 .mx-root .chart--uv.is-scope svg { max-width: 400px; }
 
 /* ---------- Phone figures ---------- */
-/* Below 720px the sticky panel takes a fixed share of the screen (--figure-h) with slimmer chrome, so the chart
-   itself gets the room. scrolly.js reads the panel's height to place the band that decides which step is active. */
+/* Below 720px the figure panels get slimmer chrome so more of the chart shows. They take their
+   natural height and scroll with the page like every other block. */
 @media (max-width: 720px) {
   .mx-root .scrolly__visual { padding: var(--sp-1) 0; }
   .mx-root .visual__header { padding: var(--sp-3) var(--sp-4) var(--sp-2); gap: var(--sp-2) var(--sp-3); }
@@ -922,6 +913,23 @@
 .mx-root .section.is-collapsed .section__body { display: none; }
 .mx-root .section--dark .sec-toggle { background: var(--dark-panel-2); border-color: var(--dark-line); color: var(--dark-text); }
 .mx-root .section--dark .sec-toggle:hover { border-color: var(--dark-text-3); }
+
+/* ---------- Figure links & modals ---------- */
+.mx-root .figlink { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 var(--sp-5); padding: 10px 18px; border: 1px solid var(--line-2); border-radius: var(--radius-pill); background: var(--paper); color: var(--forest-2); font-weight: 600; font-size: 14.5px; text-decoration: none; cursor: pointer; transition: background 160ms, border-color 160ms, color 160ms; }
+.mx-root .figlink:hover { background: var(--paper-3); border-color: var(--ink-3); color: var(--forest); }
+.mx-root .figlink svg { width: 14px; height: 14px; }
+.mx-root .section--dark .figlink { background: var(--dark-panel-2); border-color: var(--dark-line); color: var(--amber); }
+.mx-root .section--dark .figlink:hover { border-color: var(--dark-text-3); color: var(--dark-text); }
+.mx-root .figuremodal { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 0; width: min(1000px, 94vw); max-height: min(92vh, 980px); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-2); overflow: hidden; }
+.mx-root .figuremodal[open] { display: flex; flex-direction: column; }
+.mx-root .figuremodal::backdrop { background: rgba(16, 24, 20, 0.55); }
+.mx-root .figuremodal__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--paper); }
+.mx-root .figuremodal__step { margin: 0; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; color: var(--ink-3); min-height: 1em; }
+.mx-root .figuremodal__close { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-3); font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.mx-root .figuremodal__close:hover { background: var(--paper-3); color: var(--ink); }
+.mx-root .figuremodal__panel { overflow: auto; padding: var(--sp-4); }
+.mx-root .figuremodal__panel .visual { border: 0; box-shadow: none; max-height: none; background: transparent; }
+body.has-modal { overflow: hidden; }
 
 
 /* inline epilogue (added by tools/scope-monkeys-css.mjs) */

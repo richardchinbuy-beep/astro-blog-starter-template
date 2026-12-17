@@ -8,21 +8,34 @@
 
   const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
 
+  // Figures live behind a link, not inline: the section reads as an article and the figure opens in a dialog.
+  // The quiz stays in the flow — it is the closing call to action, not a supporting figure.
+  const INLINE_FIGURES = new Set(['actions']);
+  const figureDialog = (sec) => `<dialog class="figuremodal" id="${sec.id}-figure" aria-labelledby="h-${sec.id}">
+        <div class="figuremodal__bar"><p class="figuremodal__step" aria-live="polite"></p><button class="figuremodal__close" type="button" aria-label="${esc(MX.ui.close)}">${esc('×')}</button></div>
+        <div class="figuremodal__panel"><div class="visual-slot" data-visual="${esc(sec.visual)}" data-steps="${sec.steps.length}"></div></div>
+      </dialog>`;
+
   const section = (sec, idx) => {
     const dark = sec.theme === 'dark';
     const head = `<div class="shell"><div class="section__head"><div class="section__headrow"><div class="section__headtext"><p class="kicker">${esc(sec.kicker)}</p><h2 class="section__title" id="h-${sec.id}">${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></div><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="body-${sec.id}" aria-label="${esc(MX.ui.collapseSection)}" title="${esc(MX.ui.collapseSection)}">${CHEV}</button></div></div>`;
     let inner;
     if (sec.layout === 'scrolly') {
-      inner = `<div class="scrolly">
-        <div class="scrolly__steps">${sec.steps.map((st, i) => `<article class="step" data-step="${i}" data-num="${String(i + 1).padStart(2, '0')}" data-visual='${esc(JSON.stringify(st.visual || {}))}'><h3 class="step__title">${esc(st.title)}</h3>${MX.paras(st.body)}</article>`).join('')}${callouts(sec.callouts)}</div>
-        <div class="scrolly__visual"><div class="visual-slot" data-visual="${esc(sec.visual)}" data-steps="${sec.steps.length}"></div></div>
-      </div></div>`;
-    } else {
+      inner = `<a class="figlink" href="#${sec.id}-figure" data-figure="${esc(sec.visual)}"><span>${esc(MX.ui.openFigure)}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <div class="steps">${sec.steps.map((st, i) => `<article class="step" data-step="${i}" data-num="${String(i + 1).padStart(2, '0')}" data-visual='${esc(JSON.stringify(st.visual || {}))}'><h3 class="step__title">${esc(st.title)}</h3>${MX.paras(st.body)}</article>`).join('')}${callouts(sec.callouts)}</div>
+        ${figureDialog(sec)}</div>`;
+    } else if (INLINE_FIGURES.has(sec.visual)) {
       inner = `<div class="shell">
         <div class="prose">${sec.steps.map((st) => `<div><h3>${esc(st.title)}</h3>${MX.paras(st.body)}</div>`).join('')}</div>
         <div class="visual visual--full" data-visual="${esc(sec.visual)}"></div>
         ${callouts(sec.callouts)}
       </div></div>`;
+    } else {
+      inner = `<a class="figlink" href="#${sec.id}-figure" data-figure="${esc(sec.visual)}"><span>${esc(MX.ui.openFigure)}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <div class="shell">
+        <div class="prose">${sec.steps.map((st) => `<div><h3>${esc(st.title)}</h3>${MX.paras(st.body)}</div>`).join('')}</div>
+        ${callouts(sec.callouts)}
+      </div></div>${figureDialog(sec)}`;
     }
     return `<section class="section${dark ? ' section--dark' : ''}" id="${sec.id}" data-theme="${sec.theme}" aria-labelledby="h-${sec.id}">${head}<div class="section__body" id="body-${sec.id}">${inner}</div></section>`;
   };
@@ -48,10 +61,22 @@
       slot.__api = r.value;
       const vb = slot.querySelector('.visual__body'); if (vb) vb.scrollTop = 0;
     });
-    // scrolly wiring
+    // figure wiring: the controller drives the panel's steps, the links name themselves and open the dialog
     MX.$$('.section--scrolly, section[data-theme]').forEach((secEl) => {
       const slot = MX.$('.visual-slot', secEl);
-      if (slot && slot.__api) MX.initScrolly(secEl, slot.__api);
+      if (slot && slot.__api) MX.initFigure(secEl, slot.__api);
+    });
+    MX.$$('.figlink').forEach((a) => {
+      const sec = a.closest('section');
+      const dlg = sec.querySelector('.figuremodal');
+      const title = dlg && dlg.querySelector('.visual__title');
+      if (title && MX.ui.openFigureNamed) a.querySelector('span').textContent = MX.ui.openFigureNamed.replace('{name}', title.textContent);
+      a.addEventListener('click', (e) => { e.preventDefault(); if (dlg && !dlg.open) { dlg.showModal(); document.body.classList.add('has-modal'); } });
+    });
+    MX.$$('.figuremodal').forEach((d) => {
+      d.querySelector('.figuremodal__close').addEventListener('click', () => d.close());
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      d.addEventListener('close', () => { if (!MX.$$('.figuremodal').some((x) => x.open)) document.body.classList.remove('has-modal'); });
     });
     // full-layout visuals
     MX.$$('.visual--full').forEach((el) => build(el, el.dataset.visual));
