@@ -46,6 +46,12 @@ const { frontmatter } = Astro.props;
 			.skip-link:focus {
 				left: 0;
 			}
+			/* the blog styles bare main (max-width 1080px, padding); the app sizes itself */
+			#app {
+				max-width: none;
+				margin: 0;
+				padding: 0;
+			}
 			/* site navigation sits above the app's own fixed header, so the header moves down */
 			.mx-nav {
 				position: fixed;

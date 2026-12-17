@@ -70,8 +70,7 @@
   --shadow-2: 0 30px 70px -30px rgba(8, 16, 12, 0.55);
   --maxw: 1240px;
   --header-h: 56px;
-  --nav-w: 232px;
-  --figure-h: clamp(300px, 62vh, 600px); /* the sticky figure's share of the screen on phones */
+  --nav-w: 232px; /* the sticky figure's share of the screen on phones */
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -684,8 +683,6 @@
   .mx-root .scrolly { grid-template-columns: 1fr; }
   .mx-root .scrolly__visual { position: static; padding: var(--sp-2) 0; }
   .mx-root .section--dark .scrolly__visual { background: none; }
-  .mx-root .visual { max-height: 52vh; }
-  .mx-root .visual__body { overflow: auto; }
   .mx-root .scrolly__steps { padding-top: var(--sp-4); }
   .mx-root .actions { grid-template-columns: 1fr; }
   .mx-root .quiz { grid-template-columns: 1fr; }
@@ -729,7 +726,6 @@
 .mx-root .visual-slot { width: 100%; height: 100%; display: flex; flex-direction: column; }
 .mx-root .visual-slot > .visual { flex: 0 1 auto; }
 .mx-root .is-hidden { display: none !important; }
-@media (max-width: 1024px) { .visual-slot { height: auto; max-height: 52vh; } .visual-slot > .visual { max-height: 52vh; } }
 
 /* Hero telemetry & pulse */
 .mx-root .hero__telemetry circle, .mx-root .hero__telemetry path { fill: none; stroke: var(--amber); stroke-width: 1.1; opacity: .9; }
@@ -887,8 +883,6 @@
   .mx-root .scale__fig { display: grid; justify-items: start; row-gap: 2px; }
   .mx-root .scale__metric { position: static; order: -1; }
   .mx-root .scale__row { padding-bottom: 10px; }
-  .mx-root .scrolly__visual { max-height: 50vh; }
-  .mx-root .visual-slot, .mx-root .visual-slot > .visual { max-height: 50vh; }
 }
 @media (max-width: 1024px) { .visual.visual--full { max-height: none; } }
 
@@ -909,8 +903,7 @@
 /* Below 720px the sticky panel takes a fixed share of the screen (--figure-h) with slimmer chrome, so the chart
    itself gets the room. scrolly.js reads the panel's height to place the band that decides which step is active. */
 @media (max-width: 720px) {
-  .mx-root .scrolly__visual { height: var(--figure-h); max-height: none; padding: var(--sp-1) 0; }
-  .mx-root .visual-slot, .mx-root .visual-slot > .visual { height: 100%; max-height: none; }
+  .mx-root .scrolly__visual { padding: var(--sp-1) 0; }
   .mx-root .visual__header { padding: var(--sp-3) var(--sp-4) var(--sp-2); gap: var(--sp-2) var(--sp-3); }
   .mx-root .visual__sub { font-size: 13px; }
   .mx-root .visual__body { padding: var(--sp-2) var(--sp-4) var(--sp-3); }

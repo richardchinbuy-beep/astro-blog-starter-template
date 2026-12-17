@@ -599,8 +599,6 @@ input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
   .scrolly { grid-template-columns: 1fr; }
   .scrolly__visual { position: static; padding: var(--sp-2) 0; }
   .section--dark .scrolly__visual { background: none; }
-  .visual { max-height: 52vh; }
-  .visual__body { overflow: auto; }
   .scrolly__steps { padding-top: var(--sp-4); }
   .actions { grid-template-columns: 1fr; }
   .quiz { grid-template-columns: 1fr; }
@@ -644,7 +642,6 @@ input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
 .visual-slot { width: 100%; height: 100%; display: flex; flex-direction: column; }
 .visual-slot > .visual { flex: 0 1 auto; }
 .is-hidden { display: none !important; }
-@media (max-width: 1024px) { .visual-slot { height: auto; max-height: 52vh; } .visual-slot > .visual { max-height: 52vh; } }
 
 /* Hero telemetry & pulse */
 .hero__telemetry circle, .hero__telemetry path { fill: none; stroke: var(--amber); stroke-width: 1.1; opacity: .9; }
@@ -802,8 +799,6 @@ html, body { overflow-x: clip; }
   .scale__fig { display: grid; justify-items: start; row-gap: 2px; }
   .scale__metric { position: static; order: -1; }
   .scale__row { padding-bottom: 10px; }
-  .scrolly__visual { max-height: 50vh; }
-  .visual-slot, .visual-slot > .visual { max-height: 50vh; }
 }
 @media (max-width: 1024px) { .visual.visual--full { max-height: none; } }
 
@@ -824,8 +819,7 @@ html, body { overflow-x: clip; }
 /* Below 720px the sticky panel takes a fixed share of the screen (--figure-h) with slimmer chrome, so the chart
    itself gets the room. scrolly.js reads the panel's height to place the band that decides which step is active. */
 @media (max-width: 720px) {
-  .scrolly__visual { height: var(--figure-h); max-height: none; padding: var(--sp-1) 0; }
-  .visual-slot, .visual-slot > .visual { height: 100%; max-height: none; }
+  .scrolly__visual { padding: var(--sp-1) 0; }
   .visual__header { padding: var(--sp-3) var(--sp-4) var(--sp-2); gap: var(--sp-2) var(--sp-3); }
   .visual__sub { font-size: 13px; }
   .visual__body { padding: var(--sp-2) var(--sp-4) var(--sp-3); }

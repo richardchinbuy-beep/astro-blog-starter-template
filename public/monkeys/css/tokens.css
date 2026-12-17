@@ -70,8 +70,7 @@
   --shadow-2: 0 30px 70px -30px rgba(8, 16, 12, 0.55);
   --maxw: 1240px;
   --header-h: 56px;
-  --nav-w: 232px;
-  --figure-h: clamp(300px, 62vh, 600px); /* the sticky figure's share of the screen on phones */
+  --nav-w: 232px; /* the sticky figure's share of the screen on phones */
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
