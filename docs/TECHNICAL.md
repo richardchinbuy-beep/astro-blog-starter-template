@@ -96,6 +96,8 @@ pubDate: "Dec 16 2026"
 heroImage: "/blog-placeholder-1.jpg"   # optional
 standalone: "/simulations/body-sim/"   # optional: interactive piece this post announces;
                                        # listing cards link straight here, label becomes `open »`
+appEntry: true                         # optional: the entry hosts the app itself full-page
+                                       # (src/layouts/AppEntry.astro + /monkeys assets); body = about section
 category: history                      # required enum, see below
 tags: ["ethics", "wwi"]                # lowercase, hyphens ok
 draft: false                           # optional
@@ -326,6 +328,7 @@ Infrastructure facts:
 | New post | §3 → `npm run build` → check route in `dist/blog/` → commit → push |
 | New category | §3 four-step list; category page + filter island pick it up from `categories.ts` |
 | New simulation | Copy app into `public/simulations/<name>/` (must be build-free, dependency-free, same-origin-only) → write `<name>.mdx` post with `<EmbedFrame>` (import after frontmatter fence) → build → the app is searchable automatically |
+| Monkey explainer update | `node tools/sync-monkeys.mjs <explainer>/site` (copies js/css into `public/monkeys/`, writes the `/monkeys/` redirect stub, regenerates the scoped stylesheet) → `npm run build` → commit → push. The entry page (`appEntry: true` in its frontmatter, rendered by `src/layouts/AppEntry.astro`) hosts the app itself; the scoper (`tools/scope-monkeys-css.mjs`, runs via the prebuild hook) rewrites its css under `.mx-root` so the blog's global styles cannot clash |
 | Edit narration text | Change `WORM_CONTENT` in `content.js` → regenerate clips (§5) → build |
 | Dependency updates | `npm outdated`; bump one at a time; `npm run build && npx tsc`; browser-check search + one sim + one post; major Astro bumps: follow the Astro upgrade guide |
 | Add a page | New file in `src/pages/` — it's static-routed automatically and enters the sitemap |

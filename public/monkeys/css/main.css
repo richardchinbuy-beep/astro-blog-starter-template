@@ -833,3 +833,14 @@ html, body { overflow-x: clip; }
   .vnav__btn { width: 36px; height: 36px; }
   .seg__btn { padding: 6px 12px; }
 }
+
+/* ---------- Collapsible sections ---------- */
+.section__headrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); }
+.section__headtext { min-width: 0; }
+.sec-toggle { flex: 0 0 auto; width: 36px; height: 36px; margin-top: var(--sp-1); border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; background: var(--paper); color: var(--ink-3); cursor: pointer; transition: background 160ms, border-color 160ms, color 160ms; }
+.sec-toggle:hover { background: var(--paper-3); border-color: var(--ink-3); color: var(--ink); }
+.sec-toggle svg { width: 14px; height: 14px; transition: transform 200ms; }
+.sec-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.section.is-collapsed .section__body { display: none; }
+.section--dark .sec-toggle { background: var(--dark-panel-2); border-color: var(--dark-line); color: var(--dark-text); }
+.section--dark .sec-toggle:hover { border-color: var(--dark-text-3); }

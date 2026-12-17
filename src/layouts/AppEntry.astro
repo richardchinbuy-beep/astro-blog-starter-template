@@ -1,0 +1,78 @@
+---
+// Full-page layout for posts that host an interactive app (appEntry: true).
+// The entry IS the app: the explainer mounts into #app at full width and the
+// MDX body renders below it as an about section (this is what search indexes).
+import BaseHead from '../components/BaseHead.astro';
+import '../styles/global.css';
+
+interface Props {
+	frontmatter: { title: string; description: string };
+}
+
+const { frontmatter } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<BaseHead title={frontmatter.title} description={frontmatter.description} />
+		<link rel="stylesheet" href="/monkeys/css/inline.css" />
+		<style is:global>
+			html {
+				scroll-behavior: smooth;
+			}
+			html,
+			body {
+				overflow-x: clip;
+			}
+			/* the app brings its own light theme; start the page there so there is no dark flash */
+			body {
+				background: #f7f3ea;
+			}
+			.skip-link {
+				position: absolute;
+				left: -9999px;
+				top: 0;
+				background: #1d4a3a;
+				color: #f7f3ea;
+				padding: 0.5em 1em;
+				z-index: 100;
+			}
+			.skip-link:focus {
+				left: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<a class="skip-link" href="#app">Skip to content</a>
+		<main id="app" class="mx-root"></main>
+		<section class="mx-about">
+			<div class="mx-about__inner">
+				<slot />
+			</div>
+		</section>
+		<style>
+			.mx-about {
+				background: var(--bg);
+				color: var(--text);
+				border-top: 1px solid var(--border);
+			}
+			.mx-about__inner {
+				max-width: 760px;
+				margin: 0 auto;
+				padding: 3rem 1.5rem 4rem;
+			}
+		</style>
+		<!-- Presentation scripts, served from /monkeys/. Data arrives only through the generated bundle. -->
+		<script is:inline src="/monkeys/js/data.bundle.js"></script>
+		<script is:inline src="/monkeys/js/core.js"></script>
+		<script is:inline src="/monkeys/js/illustrations.js"></script>
+		<script is:inline src="/monkeys/js/scrolly.js"></script>
+		<script is:inline src="/monkeys/js/vis-a.js"></script>
+		<script is:inline src="/monkeys/js/vis-b.js"></script>
+		<script is:inline src="/monkeys/js/drawer.js"></script>
+		<script is:inline src="/monkeys/js/app.js"></script>
+	</body>
+</html>

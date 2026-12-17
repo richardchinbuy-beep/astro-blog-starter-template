@@ -6,9 +6,11 @@
 
   const callouts = (list) => (list && list.length ? `<div class="callouts">${list.map((c) => `<aside class="callout callout--${c.kind}"><h4 class="callout__title">${esc(c.title)}</h4><p>${MX.md(c.body)}</p></aside>`).join('')}</div>` : '');
 
+  const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
+
   const section = (sec, idx) => {
     const dark = sec.theme === 'dark';
-    const head = `<div class="shell"><div class="section__head"><p class="kicker">${esc(sec.kicker)}</p><h2 class="section__title">${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></div>`;
+    const head = `<div class="shell"><div class="section__head"><div class="section__headrow"><div class="section__headtext"><p class="kicker">${esc(sec.kicker)}</p><h2 class="section__title" id="h-${sec.id}">${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></div><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="body-${sec.id}" aria-label="${esc(MX.ui.collapseSection)}" title="${esc(MX.ui.collapseSection)}">${CHEV}</button></div></div>`;
     let inner;
     if (sec.layout === 'scrolly') {
       inner = `<div class="scrolly">
@@ -22,7 +24,7 @@
         ${callouts(sec.callouts)}
       </div></div>`;
     }
-    return `<section class="section${dark ? ' section--dark' : ''}" id="${sec.id}" data-theme="${sec.theme}" aria-labelledby="h-${sec.id}">${head.replace('class="section__title"', `class="section__title" id="h-${sec.id}"`)}${inner}</section>`;
+    return `<section class="section${dark ? ' section--dark' : ''}" id="${sec.id}" data-theme="${sec.theme}" aria-labelledby="h-${sec.id}">${head}<div class="section__body" id="body-${sec.id}">${inner}</div></section>`;
   };
 
   const render = () => {
@@ -53,6 +55,17 @@
     });
     // full-layout visuals
     MX.$$('.visual--full').forEach((el) => build(el, el.dataset.visual));
+    // collapsible sections: the reader can fold a section away so nothing slides behind the pinned figure
+    MX.$$('.sec-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = btn.closest('section');
+        const collapsed = sec.classList.toggle('is-collapsed');
+        const label = collapsed ? MX.ui.expandSection : MX.ui.collapseSection;
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+      });
+    });
     attempt('hero', MX.initHero);
     attempt('citations drawer', MX.initDrawer);
     // header + progress

@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import AppEntry from '../../layouts/AppEntry.astro';
 import { render } from 'astro:content';
 import { getRelated, type RelatedInput } from '../../lib/related';
 
@@ -61,11 +62,14 @@ const minutes = Math.max(1, Math.round(words / 220));
 const readingTime = `~${minutes} min`;
 ---
 
-<BlogPost
-	{...post.data}
-	readingTime={readingTime}
-	siblings={siblings}
-	related={related}
->
-	<Content />
-</BlogPost>
+{
+	post.data.appEntry ? (
+		<AppEntry frontmatter={post.data}>
+			<Content />
+		</AppEntry>
+	) : (
+		<BlogPost {...post.data} readingTime={readingTime} siblings={siblings} related={related}>
+			<Content />
+		</BlogPost>
+	)
+}
