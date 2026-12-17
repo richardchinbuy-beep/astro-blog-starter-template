@@ -18,6 +18,7 @@ const filterPosts = posts.map((post) => ({
 	date: post.data.pubDate.toISOString().slice(0, 10),
 	category: post.data.category,
 	url: `/blog/${post.id}/`,
+	standalone: post.data.standalone ?? null,
 }));
 
 const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();

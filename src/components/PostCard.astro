@@ -8,15 +8,17 @@ interface PostLike {
 	pubDate: Date;
 	category: string;
 	url: string;
+	standalone?: string; // interactive pieces: the card opens the app itself
 }
 
 interface Props extends PostLike {}
 
-const { title, description, pubDate, category, url } = Astro.props;
+const { title, description, pubDate, category, url, standalone } = Astro.props;
+const link = standalone || url;
 ---
 
 <article class="panel card">
-	<a href={url} class="card-link">
+	<a href={link} class="card-link">
 		<span class="corner tl" aria-hidden="true"></span>
 		<span class="corner br" aria-hidden="true"></span>
 		<div class="meta">
@@ -27,7 +29,7 @@ const { title, description, pubDate, category, url } = Astro.props;
 		</div>
 		<h3 class="title">{title}</h3>
 		<p class="description">{description}</p>
-		<span class="read hud-label">read_entry &raquo;</span>
+		<span class="read hud-label">{standalone ? 'open' : 'read_entry'} &raquo;</span>
 	</a>
 </article>
 

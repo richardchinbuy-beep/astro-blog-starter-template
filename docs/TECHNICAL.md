@@ -94,6 +94,8 @@ title: "Post Title"
 description: "One-line summary used in cards, RSS, OG tags."
 pubDate: "Dec 16 2026"
 heroImage: "/blog-placeholder-1.jpg"   # optional
+standalone: "/simulations/body-sim/"   # optional: interactive piece this post announces;
+                                       # listing cards link straight here, label becomes `open »`
 category: history                      # required enum, see below
 tags: ["ethics", "wwi"]                # lowercase, hyphens ok
 draft: false                           # optional
@@ -116,7 +118,7 @@ Body in Markdown. Headings get `»` prefixes, quotes get accent borders.
 ```ts
 title: string; description: string;
 pubDate: z.coerce.date(); updatedDate: z.coerce.date().optional();
-heroImage: string.optional();
+heroImage: string.optional(); standalone: string.optional();
 category: z.enum(["history","science","simulations","current-affairs","tech"]);
 tags: z.array(z.string()).default([]);
 draft: z.boolean().default(false);

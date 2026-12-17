@@ -47,6 +47,7 @@ const posts = (await getCollection('blog'))
 							pubDate={post.data.pubDate}
 							category={post.data.category}
 							url={`/blog/${post.id}/`}
+							standalone={post.data.standalone}
 						/>
 					))
 				}

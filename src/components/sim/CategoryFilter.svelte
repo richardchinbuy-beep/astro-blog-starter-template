@@ -9,6 +9,7 @@
 		date: string; // ISO
 		category: string;
 		url: string;
+		standalone?: string | null; // interactive pieces: the card opens the app itself
 	}
 	interface Category {
 		slug: string;
@@ -58,7 +59,7 @@
 <ul class="grid">
 	{#each visible as post (post.url)}
 		<li class="panel card">
-			<a href={post.url} class="card-link">
+			<a href={post.standalone || post.url} class="card-link">
 				<div class="meta">
 					<span
 						class="chip"
@@ -70,7 +71,7 @@
 				</div>
 				<h3 class="title">{post.title}</h3>
 				<p class="description">{post.description}</p>
-				<span class="read hud-label">read_entry &raquo;</span>
+				<span class="read hud-label">{post.standalone ? 'open' : 'read_entry'} &raquo;</span>
 			</a>
 		</li>
 	{/each}

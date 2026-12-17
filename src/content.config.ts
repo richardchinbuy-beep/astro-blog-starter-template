@@ -20,6 +20,10 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
+    // Posts that exist mainly as an announcement for a standalone interactive page
+    // (a simulation under /simulations/ or similar) can point at it; listing cards
+    // then link straight to that page instead of the entry.
+    standalone: z.string().optional(),
     category: z.enum(CATEGORIES),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
