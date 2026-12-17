@@ -1,0 +1,83 @@
+/* Layer C: Design System Tokens. Colours, type, spacing and motion live here and nowhere else. */
+:root {
+  /* Surfaces & text */
+  --paper: #f5f1e8;
+  --paper-2: #ece7db;
+  --paper-3: #e1dbcc;
+  --ink: #18211d;
+  --ink-2: #3b4842;
+  --ink-3: #65746d;
+  --line: #d6cfc0;
+  --line-2: #c2b9a6;
+
+  /* Accents */
+  --forest: #1d4a3a;
+  --forest-2: #2d6b52;
+  --forest-3: #6f9a84;
+  --sage: #d7e3d6;
+  --moss: #8aa582;
+  --clay: #c55a2e;
+  --clay-2: #ec8f66;
+  --clay-bg: #f7e4d9;
+  --amber: #e2a83d;
+  --amber-bg: #f8edd4;
+  --sky: #4d84a8;
+  --sky-bg: #dfeaf1;
+  --plum: #74507f;
+
+  /* Semantic */
+  --danger: #b3261e;
+  --danger-bg: #fbe9e7;
+  --focus: #2d6b52;
+
+  /* IUCN Red List category colours */
+  --iucn-ex: #000000;
+  --iucn-ew: #542344;
+  --iucn-cr: #d81e05;
+  --iucn-en: #fc7f3f;
+  --iucn-vu: #f9e814;
+  --iucn-nt: #cce226;
+  --iucn-lc: #60c659;
+  --iucn-dd: #d1d1c6;
+  --on-iucn-light: #18211d;
+
+  /* Dark theme (used by the trafficking section) */
+  --dark-bg: #121a17;
+  --dark-panel: #1b2521;
+  --dark-panel-2: #22302a;
+  --dark-line: #2f3d36;
+  --dark-text: #ebe6da;
+  --dark-text-2: #a9b5ad;
+  --dark-text-3: #7c8a82;
+
+  /* Type */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "Source Serif Pro", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --fs-body: 17px;
+  --fs-small: 14px;
+  --fs-mono: 12.5px;
+
+  /* Space & shape */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(20, 30, 25, 0.06), 0 10px 30px -18px rgba(20, 30, 25, 0.25);
+  --shadow-2: 0 30px 70px -30px rgba(8, 16, 12, 0.55);
+  --maxw: 1240px;
+  --header-h: 56px;
+  --nav-w: 232px;
+  --figure-h: clamp(300px, 62vh, 600px); /* the sticky figure's share of the screen on phones */
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 420ms;
+}
+
+@media (max-width: 720px) {
+  :root { --fs-body: 16px; }
+}
