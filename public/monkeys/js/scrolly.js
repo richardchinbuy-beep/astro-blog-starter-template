@@ -74,13 +74,12 @@ window.MX = window.MX || {};
     return { activate, get current() { return current; } };
   };
 
-  // The band of the viewport in which a step counts as the one being read. Side by side (wide screens) that is the
-  // middle of the viewport. Stacked (narrow screens) the sticky panel covers the top, so it is the part left below it.
-  MX.activeBand = function (visualWrap) {
+  // The band of the viewport in which a step counts as the one being read: the middle of the screen on
+  // every width. The figure is in normal flow (it scrolls away with the text), so nothing is pinned and
+  // no width needs a special band.
+  MX.activeBand = function () {
     const h = window.innerHeight;
-    if (!(window.matchMedia && window.matchMedia('(max-width: 1024px)').matches)) return { top: h * 0.38, bottom: h * 0.62 };
-    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
-    return { top: Math.min(header + visualWrap.offsetHeight, h * 0.7), bottom: h * 0.88 };
+    return { top: h * 0.38, bottom: h * 0.62 };
   };
 
   // Section observer for the navigation rail and progress bar.

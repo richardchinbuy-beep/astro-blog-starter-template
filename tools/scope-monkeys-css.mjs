@@ -10,12 +10,17 @@ import path from 'node:path';
 const DIR = path.resolve('public/monkeys/css');
 const OUT = path.join(DIR, 'inline.css');
 
+// These components are created at document.body level (app.js prepends the header, drawer.js
+// appends the dialog), outside the .mx-root wrapper — their rules must stay unscoped.
+const BODY_LEVEL = /^(\.header|\.progress|\.brand|\.drawer|\.ref)\b/;
+
 const scopeSelectorList = (sel) =>
 	sel
 		.split(',')
 		.map((s) => s.trim())
 		.filter(Boolean)
 		.map((s) => {
+			if (BODY_LEVEL.test(s)) return s;
 			if (/^(:root|html|body)$/i.test(s)) return '.mx-root';
 			if (/^(:root|html|body)\s/i.test(s)) return s.replace(/^(:root|html|body)/i, '.mx-root');
 			if (/^(@font-face|\.mx-root)/i.test(s)) return s;

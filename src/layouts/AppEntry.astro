@@ -31,6 +31,9 @@ const { frontmatter } = Astro.props;
 			body {
 				background: #f7f3ea;
 			}
+			:root {
+				--mx-nav-h: 44px;
+			}
 			.skip-link {
 				position: absolute;
 				left: -9999px;
@@ -43,14 +46,82 @@ const { frontmatter } = Astro.props;
 			.skip-link:focus {
 				left: 0;
 			}
+			/* site navigation sits above the app's own fixed header, so the header moves down */
+			.mx-nav {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				height: var(--mx-nav-h);
+				z-index: 55;
+				display: flex;
+				align-items: center;
+				gap: 1.4em;
+				padding: 0 1.2em;
+				background: rgba(247, 243, 234, 0.92);
+				backdrop-filter: blur(10px);
+				-webkit-backdrop-filter: blur(10px);
+				border-bottom: 1px solid rgba(29, 43, 37, 0.14);
+				font-family: var(--font-mono), ui-monospace, monospace;
+				font-size: 0.72rem;
+				letter-spacing: 0.08em;
+			}
+			.mx-nav a {
+				color: #1d2b25;
+				text-decoration: none;
+			}
+			.mx-nav a:hover {
+				color: #1d4a3a;
+				text-decoration: underline;
+				text-underline-offset: 3px;
+			}
+			.mx-nav .mx-nav__home {
+				font-weight: 700;
+			}
+			.mx-nav .mx-nav__spacer {
+				flex: 1;
+			}
+			.mx-root .header,
+			.header {
+				/* the app's header is created at body level, outside .mx-root */
+				top: var(--mx-nav-h);
+			}
+			.mx-root section[id] {
+				scroll-margin-top: calc(var(--header-h) + var(--mx-nav-h) + 8px);
+			}
+			.mx-root .hero {
+				padding-top: calc(var(--header-h) + var(--mx-nav-h) + var(--sp-7));
+			}
+			.mx-root .hero__side {
+				top: calc(var(--header-h) + var(--mx-nav-h) + var(--sp-5));
+			}
+			@media (max-width: 720px) {
+				.mx-root .hero {
+					padding-top: calc(var(--header-h) + var(--mx-nav-h) + var(--sp-6));
+				}
+				.mx-nav {
+					gap: 1em;
+					font-size: 0.68rem;
+				}
+			}
 		</style>
 	</head>
 	<body>
 		<a class="skip-link" href="#app">Skip to content</a>
+		<nav class="mx-nav" aria-label="Site navigation">
+			<a class="mx-nav__home" href="/">richardchin.co.uk</a>
+			<a href="/blog/">blog</a>
+			<a href="/blog/category/simulations/">simulations</a>
+			<span class="mx-nav__spacer"></span>
+			<a href="/about/">about</a>
+		</nav>
 		<main id="app" class="mx-root"></main>
 		<section class="mx-about">
 			<div class="mx-about__inner">
 				<slot />
+				<p class="mx-about__nav">
+					<a href="/blog/">« back to the blog</a> · <a href="/blog/category/simulations/">more simulations</a> · <a href="/">home</a>
+				</p>
 			</div>
 		</section>
 		<style>
@@ -63,6 +134,13 @@ const { frontmatter } = Astro.props;
 				max-width: 760px;
 				margin: 0 auto;
 				padding: 3rem 1.5rem 4rem;
+			}
+			.mx-about__nav {
+				margin-top: 2.5rem;
+				font-size: 0.8rem;
+			}
+			.mx-about__nav a {
+				color: var(--accent);
 			}
 		</style>
 		<!-- Presentation scripts, served from /monkeys/. Data arrives only through the generated bundle. -->
