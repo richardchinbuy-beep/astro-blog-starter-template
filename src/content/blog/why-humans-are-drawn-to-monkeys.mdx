@@ -1,0 +1,58 @@
+---
+title: "Why Humans Are Drawn to Monkeys — an Interactive Explainer"
+description: "A scrollytelling essay on the evolutionary roots, neurobiology and conservation consequences of our attraction to monkeys — with a face decoder, an uncanny-valley curve and a media-distortion gauge."
+pubDate: "Dec 17 2026 12:30"
+category: simulations
+tags: ["evolutionary-psychology", "neuroscience", "uncanny-valley", "primates", "conservation"]
+---
+
+import EmbedFrame from '../../components/EmbedFrame.astro';
+
+We find baby monkeys cute for the same mechanistic reasons we find human babies
+cute — and that response has a dark tail: the appeal feeds social media content
+that distorts these animals and fuels a trade most of them do not survive. This
+explainer walks through the whole chain, from phylogeny to policy, as a
+scroll-driven essay where every section's figure changes as you read.
+
+<EmbedFrame src="/monkeys/" title="Why humans are drawn to monkeys — interactive explainer" label="SIM://MONKEY_APPEAL" />
+
+## What's inside
+
+- **Phylogenetic empathy curve** — how our warmth for other primates falls off
+  with shared ancestry, plotted from the functional forms the source papers
+  report (quadratic decay for adults, linear for children). Representative
+  species mark the divergence times.
+- **Craniofacial proportions** — the Kindchenschema: big eyes, round face,
+  short snout. The proportions are measured on the illustrations as drawn, and
+  the same figure contrasts infant, juvenile and adult heads.
+- **Face decoder** — a macaque expression built the way MaqFACS describes it:
+  Action Unit 12 (zyromatic lift) plus the eye-widening that accompanies the
+  bared-teeth display. Drag the slider and watch the units combine.
+- **Uncanny valley** — Mori's curve for humans, with macaque findings plotted
+  as ordinal points in the direction the experiments reported: realistic
+  faces attract, but only up to a point.
+- **Social distortion gauge** — what entertainment and social media actually
+  show versus what primatologists document, with direction arrows rather than
+  percentages where the source gives an F statistic and p-value instead of means.
+- **Species explorer** — silhouettes drawn to scale, body mass, lifespan,
+  IUCN status and CITES appendix for the species the report covers.
+- **Quiz** — three questions that check you took the argument in, not just the
+  pictures.
+
+## How it's built
+
+One JSON data layer holds every number, species record and sentence; the
+page never hardcodes a fact. It is plain HTML/CSS/JavaScript with zero
+dependencies and no network calls — view source is the documentation.
+
+Every animal on the page is an original vector illustration generated at
+render time. There are no photographs, and the imagery policy is stricter
+than the IUCN Primate Specialist Group's guidance: no monkey wearing clothes,
+living indoors, or held by a person, anywhere.
+
+## Sources
+
+The page ends with a 137-entry reference list. Entries carry a marker where
+their metadata has been verified against Crossref, the IUCN Red List or the
+CITES checklist, and say nothing where it hasn't — the footer states this
+openly rather than implying all of it has been checked.
